@@ -1,1913 +1,546 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>Diệp Anh Nam (Dieannam)</title>
-    <meta name="description" content="Trang web chính thức của Diệp Anh Nam (Dieannam). Chào mọi người đến với website thông tin của tôi, mọi thông tin sẽ ở trong đây.">
-    <meta name="keywords" content="Diệp Anh Nam, Dieannam, Piano Diệp Anh Nam, Piano Dieannam, Pianist Dieannam, Dieannam Piano, Diệp Anh Nam Piano">
-    <meta name="author" content="Diệp Anh Nam (Dieannam)">
-    <meta property="og:title" content="Diệp Anh Nam (Dieannam) Piano">
-    <meta property="og:description" content="Khám phá hành trình âm nhạc và các dự án nghệ thuật của Diệp Anh Nam tại TP. Hồ Chí Minh.">
-    <meta property="og:type" content="website">
-    <meta property="og:url" content="https://dieannam.github.io/">
-    <meta property="og:image" content="https://dieannam.github.io/headerbg.webp">
-    <meta property="twitter:card" content="summary_large_image">
-    <meta property="twitter:image" content="https://dieannam.github.io/headerbg.webp">
-
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,200;0,300;0,400;0,600;0,700;0,900;1,300&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,300;1,600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-    <link rel="icon" type="image/x-icon" href="logo.ico">
-
-    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
-    <link rel="preload" as="image" fetchpriority="high" href="headerbg.webp">
-    <style>
-        :root {
-            --gold: #C5A059;
-            --gold-light: #e8c97a;
-            --bg: #060606;
-            --border: rgba(197,160,89,0.16);
-            --text: #f0ece4;
-            --muted: #7a7265;
-            --font-body: 'Be Vietnam Pro', sans-serif;
-            --font-display: 'Cormorant Garamond', serif;
-        }
-
-        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
-        html { scroll-behavior: smooth; }
-        body {
-            font-family: var(--font-body);
-            background: #060606;
-            color: var(--text);
-            overflow-x: hidden;
-        }
-
-        /* ── BGPIANO — scroll-driven portrait, lướt lên theo trang ── */
-        #bg-piano-layer {
-            position: fixed; top: 0; left: 0; width: 100%;
-            z-index: -1; pointer-events: none;
-            will-change: transform;
-        }
-        #bg-piano-layer img { display: block; width: 100%; height: auto; min-height: 135vh; object-fit: cover; object-position: center top; }
-
-        ::-webkit-scrollbar { width: 3px; }
-        ::-webkit-scrollbar-track { background: var(--bg); }
-        ::-webkit-scrollbar-thumb { background: var(--gold); }
-
-        /* PAGE TRANSITION */
-        .page-in {
-            position: fixed; inset: 0; z-index: 9000; background: var(--bg);
-            transform-origin: bottom; pointer-events: none;
-            animation: pageReveal 1.1s cubic-bezier(0.76,0,0.24,1) forwards;
-        }
-        @keyframes pageReveal { 0% { transform: scaleY(1); } 100% { transform: scaleY(0); } }
-
-        /* GLOBAL STAFF LINES */
-        .staff-bg {
-            position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden;
-        }
-        .staff-bg span {
-            position: absolute; left: 0; right: 0; height: 1px;
-            background: rgba(197,160,89,0.04);
-        }
-        .staff-bg span:nth-child(1) { top: 18%; }
-        .staff-bg span:nth-child(2) { top: 32%; }
-        .staff-bg span:nth-child(3) { top: 50%; }
-        .staff-bg span:nth-child(4) { top: 68%; }
-        .staff-bg span:nth-child(5) { top: 82%; }
-
-        /* VIEWS (trang chính / trang thành tích) */
-        .view { display: none; }
-        .view.active { display: block; }
-
-        /* ════════════════════════════════════
-           NAV
-        ════════════════════════════════════ */
-        nav {
-            position: fixed; top: 0; width: 100%;
-            padding: 18px 50px;
-            display: flex; justify-content: space-between; align-items: center;
-            z-index: 500; transition: all 0.5s ease;
-        }
-        nav.scrolled {
-            padding: 12px 50px;
-            background: rgba(6,6,6,0.97);
-            backdrop-filter: blur(20px);
-            border-bottom: 1px solid var(--border);
-        }
-        .nav-logo img {
-            height: 40px; width: auto; display: block;
-            filter: drop-shadow(0 0 8px rgba(197,160,89,0.35));
-            transition: filter 0.3s;
-        }
-        .nav-logo img:hover { filter: drop-shadow(0 0 16px rgba(197,160,89,0.7)); }
-        .nav-links { display: flex; gap: 32px; list-style: none; }
-        .nav-links a {
-            color: rgba(240,236,228,0.55); text-decoration: none;
-            font-size: 0.72rem; font-weight: 600;
-            letter-spacing: 0.2em; text-transform: uppercase;
-            transition: color 0.3s; position: relative;
-        }
-        .nav-links a::after {
-            content: ''; position: absolute; bottom: -4px; left: 0;
-            width: 0; height: 1px; background: var(--gold); transition: width 0.35s ease;
-        }
-        .nav-links a:hover, .nav-links a.current { color: var(--gold); }
-        .nav-links a:hover::after, .nav-links a.current::after { width: 100%; }
-
-        /* ════════════════════════════════════
-           HEADER BANNER — headerbg.webp
-        ════════════════════════════════════ */
-        .header-banner {
-            position: relative;
-            width: 100%;
-            height: 100vh;
-            overflow: hidden;
-        }
-        .header-banner-img {
-            position: absolute;
-            inset: 0;
-            background: url('headerbg.webp') center center / cover no-repeat;
-            will-change: transform;
-        }
-        .header-banner-overlay {
-            position: absolute; inset: 0;
-            background:
-                linear-gradient(to bottom,
-                    rgba(6,6,6,0.35) 0%,
-                    rgba(6,6,6,0.05) 40%,
-                    rgba(6,6,6,0.55) 80%,
-                    rgba(6,6,6,1) 100%),
-                linear-gradient(to right, rgba(6,6,6,0.25), transparent 50%, rgba(6,6,6,0.25));
-        }
-
-        .piano-keys {
-            position: absolute; bottom: 0; left: 0; right: 0;
-            height: 80px; display: flex; justify-content: center; gap: 2px;
-            padding: 0 50px; overflow: hidden; opacity: 0.09; pointer-events: none;
-        }
-        .key-w {
-            flex: 1; max-width: 36px; height: 80px;
-            background: linear-gradient(to bottom, #0f0f0f, #1a1a1a);
-            border: 1px solid #1e1e1e; border-top: none; border-radius: 0 0 4px 4px;
-        }
-        .key-b {
-            flex: 0 0 24px; height: 50px; background: #000;
-            border: 1px solid #222; border-top: none; border-radius: 0 0 3px 3px;
-            margin: 0 -12px; z-index: 2;
-        }
-
-        .header-content {
-            position: absolute; inset: 0; z-index: 10;
-            display: flex; flex-direction: column;
-            align-items: center; justify-content: center;
-            text-align: center; padding: 0 20px;
-        }
-        .hero-eyebrow {
-            font-size: 0.68rem; font-weight: 700;
-            letter-spacing: 0.5em; text-transform: uppercase;
-            color: var(--gold); margin-bottom: 32px;
-            opacity: 0; animation: fadeUp 1s 0.5s forwards;
-        }
-        .hero-name {
-            font-family: var(--font-display);
-            font-size: clamp(4.5rem, 10vw, 9.5rem);
-            font-weight: 700; line-height: 0.9;
-            margin-bottom: 28px; color: var(--text);
-        }
-        .name-line { display: block; overflow: hidden; }
-        .name-line.gold { color: var(--gold); font-style: italic; }
-        .letter {
-            display: inline-block;
-            opacity: 0; transform: translateY(110%);
-            animation: letterUp 0.65s cubic-bezier(0.22,1,0.36,1) forwards;
-        }
-        .hero-tagline {
-            font-size: 0.85rem; font-weight: 300;
-            color: rgba(240,236,228,0.5); letter-spacing: 0.12em; margin-bottom: 50px;
-            opacity: 0; animation: fadeUp 1s 1.6s forwards;
-        }
-        .hero-tagline strong { color: var(--gold); font-weight: 600; }
-        .hero-cta {
-            display: inline-flex; align-items: center; gap: 12px;
-            text-decoration: none;
-            border: 1px solid rgba(197,160,89,0.5); color: var(--gold);
-            padding: 14px 38px; font-size: 0.74rem; font-weight: 700;
-            letter-spacing: 0.22em; text-transform: uppercase;
-            transition: color 0.4s ease; position: relative; overflow: hidden;
-            opacity: 0; animation: fadeUp 1s 1.9s forwards;
-        }
-        .hero-cta::before {
-            content: ''; position: absolute; inset: 0; background: var(--gold);
-            transform: scaleX(0); transform-origin: left; transition: transform 0.4s ease;
-        }
-        .hero-cta:hover { color: #060606; }
-        .hero-cta:hover::before { transform: scaleX(1); }
-        .hero-cta span, .hero-cta i { position: relative; z-index: 1; }
-
-        .scroll-indicator {
-            position: absolute; bottom: 92px; left: 50%; transform: translateX(-50%);
-            display: flex; flex-direction: column; align-items: center; gap: 10px;
-            opacity: 0; animation: fadeIn 1s 2.4s forwards; z-index: 10;
-        }
-        .scroll-indicator span {
-            font-size: 0.58rem; letter-spacing: 0.38em; text-transform: uppercase; color: var(--muted);
-        }
-        .scroll-indicator-line {
-            width: 1px; height: 48px;
-            background: linear-gradient(to bottom, var(--gold), transparent);
-            transform: scaleY(0); transform-origin: top;
-            animation: lineDown 2.2s 2.6s infinite;
-        }
-        @keyframes lineDown {
-            0%   { transform: scaleY(0); transform-origin: top; }
-            50%  { transform: scaleY(1); transform-origin: top; }
-            51%  { transform-origin: bottom; }
-            100% { transform: scaleY(0); transform-origin: bottom; }
-        }
-
-        /* ════════════════════════════════════
-           QUOTE BAND
-        ════════════════════════════════════ */
-        .bgpiano-section {
-            position: relative;
-            height: 70vh; min-height: 480px;
-            overflow: hidden;
-            display: flex; align-items: center; justify-content: center;
-            background: transparent;
-        }
-        .bgpiano-overlay {
-            position: absolute; inset: 0;
-            background:
-                linear-gradient(to bottom, rgba(6,6,6,0.7) 0%, rgba(6,6,6,0.0) 30%, rgba(6,6,6,0.0) 70%, rgba(6,6,6,0.7) 100%);
-        }
-        .bgpiano-content {
-            position: relative; z-index: 5;
-            text-align: center; padding: 0 20px;
-            max-width: 700px;
-        }
-        .bgpiano-content blockquote {
-            font-family: var(--font-display);
-            font-size: clamp(1.8rem, 3.5vw, 3rem);
-            font-style: italic; font-weight: 300;
-            line-height: 1.5; color: var(--text);
-        }
-        .bgpiano-content blockquote em { color: var(--gold); font-style: normal; }
-        .bgpiano-content cite {
-            display: block; margin-top: 24px;
-            font-size: 0.7rem; font-weight: 700;
-            letter-spacing: 0.3em; text-transform: uppercase;
-            color: var(--gold); font-style: normal;
-        }
-
-        /* ════════════════════════════════════
-           LAYOUT
-        ════════════════════════════════════ */
-        .wrapper { max-width: 1220px; margin: 0 auto; padding: 0 50px; }
-
-        .sec-head { position: relative; margin-bottom: 70px; }
-        .sec-deco {
-            position: absolute; top: -14px; left: -4px;
-            font-family: var(--font-display); font-size: clamp(5rem, 10vw, 9rem);
-            font-weight: 700; font-style: italic;
-            color: rgba(197,160,89,0.05); white-space: nowrap;
-            pointer-events: none; line-height: 1; user-select: none;
-        }
-        .sec-num {
-            font-size: 0.67rem; font-weight: 700;
-            letter-spacing: 0.38em; text-transform: uppercase;
-            color: var(--gold); margin-bottom: 12px; display: block; position: relative;
-        }
-        .sec-title {
-            font-family: var(--font-display);
-            font-size: clamp(2rem, 4vw, 3.2rem);
-            font-weight: 600; line-height: 1.1; color: var(--text); position: relative;
-        }
-        .sec-title em { color: var(--gold); font-style: italic; }
-        .sec-rule {
-            margin-top: 20px; height: 1px; width: 80px;
-            background: linear-gradient(90deg, var(--gold), transparent);
-        }
-        .divider {
-            height: 1px;
-            background: linear-gradient(90deg, transparent, rgba(197,160,89,0.15), transparent);
-        }
-
-        /* ════════════════════════════════════
-           STAGE FULL-WIDTH (Crescendo 2026)
-        ════════════════════════════════════ */
-        .stage-fullwidth {
-            position: relative; height: 55vw; max-height: 600px;
-            overflow: hidden;
-        }
-        .stage-fullwidth-img {
-            position: absolute; top: -15%; left: 0; right: 0; bottom: -15%;
-            background: url('crescendo2026.webp') center 55% / cover no-repeat;
-            will-change: transform;
-            filter: brightness(0.8) saturate(0.9);
-        }
-        .stage-fullwidth-overlay {
-            position: absolute; inset: 0;
-            background: linear-gradient(to bottom,
-                rgba(6,6,6,0.55) 0%,
-                rgba(6,6,6,0.05) 35%,
-                rgba(6,6,6,0.05) 65%,
-                rgba(6,6,6,0.75) 100%);
-        }
-        .stage-caption {
-            position: absolute; bottom: 44px; left: 50px; z-index: 2;
-        }
-        .stage-caption-tag {
-            font-size: 0.64rem; font-weight: 700;
-            letter-spacing: 0.3em; text-transform: uppercase;
-            color: var(--gold); margin-bottom: 10px; display: block;
-        }
-        .stage-caption h2 {
-            font-family: var(--font-display);
-            font-size: clamp(1.5rem, 3vw, 2.8rem);
-            font-weight: 600; color: var(--text); line-height: 1.2;
-        }
-        .stage-caption h2 em { color: var(--gold); font-style: italic; }
-
-        /* ════════════════════════════════════
-           ABOUT
-        ════════════════════════════════════ */
-        #about { padding: 120px 0 100px; }
-
-        .about-grid {
-            display: grid; grid-template-columns: 280px 1fr;
-            gap: 80px; align-items: start;
-        }
-        .profile-card { position: sticky; top: 110px; text-align: center; }
-
-        .avatar-wrap {
-            position: relative; width: 220px; height: 220px;
-            margin: 0 auto 28px;
-        }
-        .avatar-img {
-            width: 220px; height: 220px;
-            object-fit: cover; object-position: center top;
-            display: block;
-            border: 2px solid var(--gold);
-            clip-path: polygon(0 0, 92% 0, 100% 8%, 100% 100%, 8% 100%, 0 92%);
-            filter: contrast(1.08) saturate(0.85);
-            transition: filter 0.5s, clip-path 0.4s;
-        }
-        .avatar-img:hover {
-            filter: contrast(1.1) saturate(1.1);
-            clip-path: polygon(0 0, 100% 0, 100% 0, 100% 100%, 0 100%, 0 100%);
-        }
-        .avatar-wrap::before {
-            content: ''; position: absolute; top: -6px; right: -6px;
-            width: 28px; height: 28px;
-            border-top: 2px solid var(--gold); border-right: 2px solid var(--gold);
-            pointer-events: none;
-        }
-        .avatar-wrap::after {
-            content: ''; position: absolute; bottom: -6px; left: -6px;
-            width: 28px; height: 28px;
-            border-bottom: 2px solid var(--gold); border-left: 2px solid var(--gold);
-            pointer-events: none;
-        }
-
-        .profile-name {
-            font-family: var(--font-display);
-            font-size: 1.65rem; font-weight: 600; color: var(--gold); margin-bottom: 6px;
-        }
-        .profile-role {
-            font-size: 0.72rem; color: var(--muted);
-            letter-spacing: 0.18em; text-transform: uppercase; margin-bottom: 30px;
-        }
-
-        .contact-list { list-style: none; text-align: left; }
-        .contact-list li {
-            display: flex; align-items: center; gap: 14px;
-            padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,0.04);
-            font-size: 0.85rem; color: #9a8f7e;
-            transition: color 0.3s, transform 0.3s;
-        }
-        .contact-list li:hover { color: var(--gold); transform: translateX(5px); }
-        .contact-list i { width: 16px; color: var(--gold); font-size: 0.85rem; text-align: center; }
-
-        .quote-big {
-            font-family: var(--font-display);
-            font-size: clamp(1.5rem, 2.5vw, 2.1rem);
-            font-style: italic; font-weight: 300;
-            line-height: 1.55; color: var(--text);
-            border-left: 2px solid var(--gold); padding-left: 28px; margin-bottom: 36px;
-        }
-        .quote-big em { color: var(--gold); font-style: normal; }
-
-        .about-body {
-            font-size: 1rem; font-weight: 300;
-            line-height: 2; color: #a09080; margin-bottom: 30px;
-        }
-        .about-tags { display: flex; flex-wrap: wrap; gap: 10px; }
-        .about-tag {
-            padding: 6px 16px; border: 1px solid var(--border);
-            font-size: 0.77rem; color: #9a8a70; letter-spacing: 0.05em;
-        }
-
-        /* ════════════════════════════════════
-           SPLIT PERFORMANCE (dieannampiano.webp)
-        ════════════════════════════════════ */
-        .perf-split {
-            display: grid; grid-template-columns: 1fr 1.5fr;
-            min-height: 520px; overflow: hidden;
-        }
-        .perf-split-img { position: relative; overflow: hidden; }
-        .perf-split-img img {
-            width: 100%; height: 100%;
-            object-fit: cover; object-position: center top;
-            filter: brightness(0.7) saturate(0.8);
-            display: block; transition: transform 8s ease, filter 0.5s;
-        }
-        .perf-split:hover .perf-split-img img {
-            transform: scale(1.04);
-            filter: brightness(0.8) saturate(1);
-        }
-        .perf-split-img::after {
-            content: ''; position: absolute; inset: 0;
-            background: linear-gradient(to right, transparent 60%, rgba(6,6,6,1) 100%);
-        }
-        .perf-split-text {
-            display: flex; flex-direction: column; justify-content: center;
-            padding: 60px 60px 60px 44px; background: rgba(6,6,6,0.55);
-            position: relative;
-        }
-        .perf-split-text::before {
-            content: ''; position: absolute; top: 0; left: 0; bottom: 0; width: 1px;
-            background: linear-gradient(to bottom, transparent, rgba(197,160,89,0.3), transparent);
-        }
-        .perf-eyebrow {
-            font-size: 0.67rem; font-weight: 700;
-            letter-spacing: 0.35em; text-transform: uppercase;
-            color: var(--gold); margin-bottom: 18px;
-        }
-        .perf-title {
-            font-family: var(--font-display);
-            font-size: clamp(1.7rem, 3vw, 2.9rem);
-            font-weight: 600; line-height: 1.2; color: var(--text); margin-bottom: 20px;
-        }
-        .perf-title em { color: var(--gold); font-style: italic; }
-        .perf-body {
-            font-size: 0.92rem; font-weight: 300; color: #8a7d6c; line-height: 1.9;
-        }
-
-        /* ════════════════════════════════════
-           TIMELINE (dùng cho Tin tức & Thành tích)
-        ════════════════════════════════════ */
-        .block-section { padding: 100px 0; }
-
-        .timeline { position: relative; padding-left: 2px; }
-        .timeline::before {
-            content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 1px;
-            background: linear-gradient(to bottom, transparent, rgba(197,160,89,0.28) 10%, rgba(197,160,89,0.28) 90%, transparent);
-        }
-
-        .tl-entry {
-            position: relative; padding: 0 0 60px 52px;
-            opacity: 0; transform: translateY(28px);
-            transition: opacity 0.75s ease, transform 0.75s ease;
-        }
-        .tl-entry.visible { opacity: 1; transform: translateY(0); }
-        .tl-entry:last-child { padding-bottom: 0; }
-
-        .tl-dot {
-            position: absolute; left: -6px; top: 7px;
-            width: 13px; height: 13px;
-            border: 1.5px solid var(--gold); background: var(--bg);
-            clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
-            transition: background 0.3s, box-shadow 0.3s;
-        }
-        .tl-entry:hover .tl-dot { background: var(--gold); box-shadow: 0 0 14px rgba(197,160,89,0.55); }
-
-        .tl-date {
-            display: inline-block; font-size: 0.67rem; font-weight: 700;
-            letter-spacing: 0.2em; text-transform: uppercase; color: var(--gold);
-            border: 1px solid rgba(197,160,89,0.25); padding: 4px 14px; margin-bottom: 14px;
-        }
-        .tl-date.filled { background: var(--gold); color: #060606; border-color: var(--gold); }
-
-        .tl-title {
-            font-family: var(--font-display);
-            font-size: 1.5rem; font-weight: 600;
-            color: var(--text); margin-bottom: 10px; line-height: 1.3;
-        }
-        .tl-body { font-size: 0.91rem; color: #8a7d6c; line-height: 1.85; }
-        .tl-body ul { padding-left: 16px; margin-top: 8px; }
-        .tl-body li { margin-bottom: 6px; }
-        .tl-body strong { color: var(--gold); font-weight: 600; }
-        .tl-body a { color: var(--gold); }
-
-        .tl-photo {
-            display: block; margin-top: 16px; width: 100%; max-width: 420px; height: 240px;
-            object-fit: cover; border: 1px solid var(--border);
-            filter: brightness(0.8) saturate(0.85); transition: filter 0.5s;
-        }
-        .tl-entry:hover .tl-photo { filter: brightness(1) saturate(1); }
-
-        .award-row {
-            display: inline-flex; align-items: center; gap: 10px;
-            margin-top: 14px; padding: 10px 20px;
-            background: linear-gradient(135deg, rgba(197,160,89,0.1), rgba(197,160,89,0.04));
-            border: 1px solid rgba(197,160,89,0.22);
-            font-size: 0.84rem; font-weight: 600; color: var(--gold-light);
-        }
-        .tag-new {
-            display: inline-block; margin-left: 10px; padding: 2px 8px;
-            background: var(--gold); color: #060606; font-family: var(--font-body);
-            font-size: 0.58rem; font-weight: 700; letter-spacing: 0.18em;
-            vertical-align: middle; text-transform: uppercase;
-        }
-
-        /* ════════════════════════════════════
-           GALLERY
-        ════════════════════════════════════ */
-        .gallery-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
-        .g-card {
-            position: relative; overflow: hidden; height: 400px;
-            border: 1px solid var(--border); background: #0b0b0b; cursor: default;
-        }
-        .g-card img {
-            width: 100%; height: 100%; object-fit: cover; display: block;
-            filter: brightness(0.75) saturate(0.85);
-            transition: transform 1.2s ease, filter 0.5s;
-        }
-        .g-card:hover img { transform: scale(1.05); filter: brightness(1) saturate(1); }
-        .g-card::after {
-            content: ''; position: absolute; inset: 0; pointer-events: none;
-            background: linear-gradient(to top, rgba(6,6,6,0.85), transparent 45%);
-        }
-        .g-cap { position: absolute; left: 20px; right: 20px; bottom: 16px; z-index: 2; }
-        .g-cap span {
-            display: block; font-size: 0.6rem; font-weight: 700;
-            letter-spacing: 0.28em; text-transform: uppercase; color: var(--gold); margin-bottom: 4px;
-        }
-        .g-cap p {
-            font-family: var(--font-display); font-size: 1.1rem;
-            font-style: italic; font-weight: 300; color: rgba(240,236,228,0.85);
-        }
-        .lightbox {
-            position: fixed; inset: 0; z-index: 950; background: rgba(6,6,6,0.95);
-            display: none; align-items: center; justify-content: center; padding: 30px; cursor: zoom-out;
-        }
-        .lightbox.open { display: flex; }
-        .lightbox img { max-width: 100%; max-height: 100%; object-fit: contain; border: 1px solid var(--border); }
-
-        /* ════════════════════════════════════
-           DUO PHOTO (dieannam_tuanmanh.webp)
-        ════════════════════════════════════ */
-        .duo-photo-section {
-            position: relative; height: 320px; overflow: hidden;
-            margin: 70px 0 0;
-        }
-        .duo-photo-section img {
-            width: 100%; height: 100%;
-            object-fit: cover; object-position: center 30%;
-            filter: brightness(0.4) saturate(0.55) grayscale(0.2);
-            display: block; transition: filter 0.7s;
-        }
-        .duo-photo-section:hover img { filter: brightness(0.58) saturate(0.8) grayscale(0); }
-        .duo-photo-section-overlay {
-            position: absolute; inset: 0;
-            background: linear-gradient(to bottom, rgba(6,6,6,0.45) 0%, rgba(6,6,6,0.45) 100%);
-        }
-        .duo-photo-caption {
-            position: absolute; bottom: 28px; left: 50px; z-index: 2;
-            display: flex; flex-direction: column; gap: 6px;
-        }
-        .duo-photo-caption-tag {
-            font-size: 0.62rem; font-weight: 700;
-            letter-spacing: 0.3em; text-transform: uppercase; color: var(--gold);
-        }
-        .duo-photo-caption-text {
-            font-family: var(--font-display);
-            font-size: 1.2rem; font-style: italic; font-weight: 300; color: rgba(240,236,228,0.7);
-        }
-
-        /* ════════════════════════════════════
-           TRANG THÀNH TÍCH
-        ════════════════════════════════════ */
-        .page-hero { padding: 170px 0 0; }
-        .page-hero .sec-head { margin-bottom: 50px; }
-        .back-link {
-            display: inline-flex; align-items: center; gap: 12px; margin-top: 30px;
-            color: var(--gold); font-size: 0.72rem; font-weight: 700;
-            letter-spacing: 0.22em; text-transform: uppercase; text-decoration: none; position: relative;
-        }
-        .back-link i { transition: transform 0.3s; }
-        .back-link:hover i { transform: translateX(-6px); }
-
-        /* ════════════════════════════════════
-           FOOTER
-        ════════════════════════════════════ */
-        footer {
-            border-top: 1px solid var(--border);
-            padding: 36px 50px;
-            display: flex; justify-content: space-between; align-items: center;
-            position: relative; overflow: hidden;
-        }
-        .footer-staff { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
-        .footer-staff span {
-            position: absolute; left: 0; right: 0; height: 1px; background: rgba(197,160,89,0.04);
-        }
-        .footer-staff span:nth-child(1) { top: 25%; }
-        .footer-staff span:nth-child(2) { top: 50%; }
-        .footer-staff span:nth-child(3) { top: 75%; }
-        footer p { font-size: 0.76rem; color: var(--muted); letter-spacing: 0.06em; position: relative; z-index: 1; }
-        .footer-logo img { height: 34px; width: auto; filter: drop-shadow(0 0 6px rgba(197,160,89,0.25)); position: relative; z-index: 1; }
-
-        /* KEYFRAMES */
-        @keyframes fadeUp {
-            from { opacity: 0; transform: translateY(26px); }
-            to   { opacity: 1; transform: translateY(0); }
-        }
-        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
-        @keyframes letterUp {
-            from { opacity: 0; transform: translateY(110%); }
-            to   { opacity: 1; transform: translateY(0); }
-        }
-
-        .reveal {
-            opacity: 0; transform: translateY(34px);
-            transition: opacity 0.85s ease, transform 0.85s ease;
-        }
-        .reveal.visible { opacity: 1; transform: translateY(0); }
-        .reveal-d1 { transition-delay: 0.12s; }
-        .reveal-d2 { transition-delay: 0.24s; }
-
-        /* ── SOCIAL BUTTONS ── */
-        .hero-social {
-            display: flex; gap: 14px; justify-content: center; margin-top: 28px;
-            opacity: 0; animation: fadeUp 1s 2.1s forwards; flex-wrap: wrap;
-        }
-        .hero-social-btn {
-            display: inline-flex; align-items: center; gap: 9px;
-            text-decoration: none; padding: 11px 24px;
-            font-family: var(--font-body); font-size: 0.72rem; font-weight: 700;
-            letter-spacing: 0.18em; text-transform: uppercase;
-            border-radius: 2px; position: relative; overflow: hidden;
-            transition: color 0.35s ease;
-            border: 1px solid rgba(197,160,89,0.45); color: var(--gold);
-        }
-        .hero-social-btn i { font-size: 0.95rem; position: relative; z-index: 1; }
-        .hero-social-btn span { position: relative; z-index: 1; }
-        .hero-social-btn::before {
-            content: ''; position: absolute; inset: 0;
-            transform: scaleX(0); transform-origin: left; transition: transform 0.35s ease;
-        }
-        .hero-social-btn:hover::before { transform: scaleX(1); }
-        .hero-social-btn.insta::before {
-            background: linear-gradient(135deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%);
-        }
-        .hero-social-btn.fb::before { background: #1877f2; }
-        .hero-social-btn:hover { color: #fff; border-color: transparent; }
-
-        /* RESPONSIVE */
-        @media (max-width: 960px) {
-            .about-grid { grid-template-columns: 1fr; gap: 50px; }
-            .profile-card { position: static; }
-            .perf-split { grid-template-columns: 1fr; }
-            .perf-split-img { height: 340px; }
-            .perf-split-img::after { background: linear-gradient(to bottom, transparent 50%, rgba(6,6,6,1)); }
-            nav { padding: 16px 24px; }
-            nav.scrolled { padding: 12px 24px; }
-            .wrapper { padding: 0 24px; }
-            footer { padding: 30px 24px; }
-            .gallery-grid { grid-template-columns: 1fr 1fr; }
-        }
-        @media (max-width: 640px) {
-            .nav-links { gap: 14px; flex-wrap: wrap; justify-content: flex-end; }
-            .nav-links a { font-size: 0.6rem; letter-spacing: 0.1em; }
-            .nav-logo img { height: 32px; }
-            footer { flex-direction: column; gap: 16px; text-align: center; }
-            .stage-caption { left: 24px; }
-            .duo-photo-caption { left: 24px; }
-            .gallery-grid { grid-template-columns: 1fr; }
-            .g-card { height: 340px; }
-            .tl-entry { padding-left: 34px; }
-        }
-        /* ═══════════════════════════════════════════════
-           LỚP ANIMATION NGHỆ THUẬT — nhẹ nhàng, mềm mại
-        ═══════════════════════════════════════════════ */
-        :root { --ease: cubic-bezier(.22,1,.36,1); }
-
-        /* thanh tiến độ cuộn */
-        #scrollProgress {
-            position: fixed; top: 0; left: 0; height: 2px; width: 100%; z-index: 9500; pointer-events: none;
-            background: linear-gradient(90deg, transparent, var(--gold), var(--gold-light));
-            transform-origin: left; transform: scaleX(0);
-        }
-        /* bụi vàng + nốt nhạc bay lên */
-        #particles { position: fixed; inset: 0; z-index: 1; pointer-events: none; }
-        /* vệt sáng vàng mềm đi theo con trỏ */
-        #cursorGlow {
-            position: fixed; left: 0; top: 0; width: 560px; height: 560px; border-radius: 50%;
-            pointer-events: none; z-index: 2; opacity: 0; transition: opacity .8s ease;
-            background: radial-gradient(circle, rgba(197,160,89,.10), transparent 65%);
-            mix-blend-mode: screen; will-change: transform;
-        }
-        @media (hover: none) { #cursorGlow { display: none; } }
-
-        /* màn che mở ra chậm hơn */
-        .page-in { animation-duration: 1.6s; animation-timing-function: var(--ease); }
-
-        /* khuông nhạc: vẽ dần rồi trôi nhẹ */
-        .staff-bg span {
-            transform-origin: left;
-            animation: lineDraw 2.8s var(--ease) both, staffFloat 14s ease-in-out infinite alternate;
-        }
-        .staff-bg span:nth-child(1) { animation-delay: .5s, 0s; }
-        .staff-bg span:nth-child(2) { animation-delay: .7s, 0s; }
-        .staff-bg span:nth-child(3) { animation-delay: .9s, 0s; }
-        .staff-bg span:nth-child(4) { animation-delay: 1.1s, 0s; }
-        .staff-bg span:nth-child(5) { animation-delay: 1.3s, 0s; }
-        @keyframes lineDraw { from { transform: scaleX(0); opacity: 0; } to { transform: scaleX(1); opacity: 1; } }
-        @keyframes staffFloat { from { translate: 0 -7px; } to { translate: 0 7px; } }
-
-        /* menu rơi xuống nhẹ nhàng */
-        .nav-links li { animation: fadeUp 1.2s var(--ease) backwards; }
-        .nav-links li:nth-child(1) { animation-delay: .9s; }
-        .nav-links li:nth-child(2) { animation-delay: 1.0s; }
-        .nav-links li:nth-child(3) { animation-delay: 1.1s; }
-        .nav-links li:nth-child(4) { animation-delay: 1.2s; }
-        .nav-links li:nth-child(5) { animation-delay: 1.3s; }
-        .nav-logo { animation: fadeUp 1.2s .8s var(--ease) backwards; }
-
-        /* chuyển trang: trượt lên và hiện dần */
-        .view.active { animation: viewIn 1.1s var(--ease) backwards; }
-        @keyframes viewIn { from { opacity: 0; transform: translateY(26px); } to { opacity: 1; transform: none; } }
-
-        /* ảnh bìa: phóng chậm kiểu điện ảnh */
-        .header-banner-img, .stage-fullwidth-img { animation: kenburns 28s ease-in-out infinite alternate; }
-        @keyframes kenburns { from { scale: 1.02; } to { scale: 1.14; } }
-
-        /* chữ tên: từ mờ sang nét */
-        @keyframes letterUp {
-            from { opacity: 0; transform: translateY(110%) rotate(5deg); filter: blur(10px); }
-            to   { opacity: 1; transform: none; filter: blur(0); }
-        }
-        .letter { animation: letterUp 1.1s var(--ease) forwards; }
-        .hero-name { animation: floaty 10s 3.2s ease-in-out infinite; }
-        .name-line.gold { animation: goldGlow 6s 3s ease-in-out infinite; }
-        @keyframes floaty { 0%, 100% { translate: 0 0; } 50% { translate: 0 -9px; } }
-        @keyframes goldGlow {
-            0%, 100% { text-shadow: 0 0 0 rgba(197,160,89,0); }
-            50% { text-shadow: 0 0 34px rgba(232,201,122,.5); }
-        }
-
-        /* fadeUp mềm hơn: kèm làm nét dần */
-        @keyframes fadeUp {
-            from { opacity: 0; transform: translateY(30px); filter: blur(6px); }
-            to   { opacity: 1; transform: none; filter: none; }
-        }
-        @keyframes eyebrowIn {
-            from { opacity: 0; letter-spacing: .95em; filter: blur(5px); }
-            to   { opacity: 1; letter-spacing: .5em; filter: none; }
-        }
-        .hero-eyebrow { animation: eyebrowIn 1.9s .4s var(--ease) forwards; }
-        .hero-tagline { animation: fadeUp 1.5s 1.6s var(--ease) forwards; }
-        .hero-cta     { animation: fadeUp 1.5s 1.9s var(--ease) forwards; }
-        .hero-social  { animation: fadeUp 1.5s 2.1s var(--ease) forwards; }
-
-        /* phím đàn: sóng ánh vàng chạy qua */
-        .piano-keys { opacity: .5; }
-        .key-w, .key-b { animation: keyGlow 8s ease-in-out infinite; }
-        @keyframes keyGlow {
-            0%, 62%, 100% { border-color: #1e1e1e; box-shadow: none; }
-            30% { border-color: rgba(197,160,89,.85); box-shadow: 0 0 18px rgba(197,160,89,.55), inset 0 -16px 22px rgba(197,160,89,.22); }
-        }
-
-        /* ── Hiện dần khi cuộn: mờ → nét, trượt lên ── */
-        .reveal {
-            opacity: 0; transform: translateY(46px);
-            transition: opacity 1.3s var(--ease), transform 1.3s var(--ease);
-        }
-        .reveal.visible { opacity: 1; transform: none; filter: none; }
-        .perf-split.reveal, .duo-photo-section.reveal, .stage-caption.reveal, .g-card.reveal { filter: none; }
-
-        /* tiêu đề mục: số, chữ, chữ trang trí, đường kẻ cùng lên theo nhịp */
-        .reveal .sec-num { opacity: 0; transform: translateX(-24px); transition: opacity 1.2s .1s var(--ease), transform 1.2s .1s var(--ease); }
-        .reveal .sec-title { opacity: 0; transform: translateY(40px); letter-spacing: .1em; transition: opacity 1.4s .25s var(--ease), transform 1.4s .25s var(--ease), letter-spacing 1.8s .25s var(--ease); }
-        .reveal .sec-deco { opacity: 0; transform: translateX(-70px); transition: opacity 2s .1s var(--ease), transform 2s .1s var(--ease); }
-        .reveal .sec-rule { width: 0; transition: width 1.8s .6s var(--ease); }
-        .reveal.visible .sec-num, .reveal.visible .sec-title, .reveal.visible .sec-deco { opacity: 1; transform: none; }
-        .reveal.visible .sec-title { letter-spacing: 0; }
-        .reveal.visible .sec-rule { width: 80px; }
-
-        /* câu trích dẫn: hiện từng chữ */
-        .w { display: inline-block; opacity: 0; transform: translateY(26px);
-             transition: opacity 1.2s var(--ease), transform 1.2s var(--ease); }
-        .reveal.visible .w { opacity: 1; transform: none; filter: none; }
-        .bgpiano-content cite { opacity: 0; transition: opacity 1.6s 1.8s ease; }
-        .reveal.visible cite { opacity: 1; }
-
-        /* ảnh: tấm màn kéo lên, ảnh lắng xuống từ từ */
-        .g-card.reveal {
-            clip-path: inset(100% 0 0 0); transform: translateY(30px);
-            transition: clip-path 1.7s var(--ease), transform 1.7s var(--ease), opacity 1.2s var(--ease);
-        }
-        .g-card.reveal.visible { clip-path: inset(0); transform: none; }
-        .g-card img { transform: scale(1.3); transition: transform 2.6s var(--ease), filter .6s ease; }
-        .g-card.visible img { transform: scale(1); }
-        .g-card.visible:hover img { transform: scale(1.06); filter: brightness(1) saturate(1); }
-        .g-cap { opacity: 0; transform: translateY(14px); transition: opacity 1.2s 1s var(--ease), transform 1.2s 1s var(--ease); }
-        .g-card.visible .g-cap { opacity: 1; transform: none; }
-
-        .duo-photo-section.reveal { clip-path: inset(0 50% 0 50%); transform: none;
-            transition: clip-path 2s var(--ease), opacity 1.2s var(--ease); }
-        .duo-photo-section.reveal.visible { clip-path: inset(0); }
-
-        .perf-split-img img { transform: scale(1.22); transition: transform 2.6s var(--ease), filter .5s; }
-        .perf-split.visible .perf-split-img img { transform: scale(1); }
-        .perf-split.visible:hover .perf-split-img img { transform: scale(1.05); filter: brightness(.8) saturate(1); }
-        .perf-split-text > * { opacity: 0; transform: translateY(24px); transition: opacity 1.2s var(--ease), transform 1.2s var(--ease); }
-        .perf-split.visible .perf-split-text > * { opacity: 1; transform: none; }
-        .perf-split.visible .perf-eyebrow { transition-delay: .5s; }
-        .perf-split.visible .perf-title   { transition-delay: .7s; }
-        .perf-split.visible .perf-body    { transition-delay: .95s; }
-
-        /* hồ sơ: khung góc vẽ dần, ảnh nhấp nhô nhẹ, các dòng trượt vào */
-        .avatar-wrap { animation: floaty 7s ease-in-out infinite; }
-        .avatar-wrap::before, .avatar-wrap::after { width: 0; height: 0; transition: width 1.2s .7s var(--ease), height 1.2s .7s var(--ease); }
-        .profile-card.visible .avatar-wrap::before, .profile-card.visible .avatar-wrap::after { width: 28px; height: 28px; }
-        .contact-list li, .about-tag { --i: 0; }
-        .profile-card.visible .contact-list li { animation: slideIn 1.1s var(--ease) backwards; animation-delay: calc(.6s + var(--i) * .13s); }
-        .reveal.visible .about-tag { animation: slideUp 1.1s var(--ease) backwards; animation-delay: calc(.9s + var(--i) * .12s); }
-        @keyframes slideIn { from { opacity: 0; transform: translateX(-22px); } to { opacity: 1; transform: none; } }
-        @keyframes slideUp { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
-
-        /* dòng thời gian: đường vẽ theo cuộn, từng mục trượt vào */
-        .timeline::before { transform-origin: top; transform: scaleY(var(--p, 0)); transition: transform .35s linear; }
-        .tl-entry {
-            opacity: 0; transform: translate(-28px, 22px);
-            transition: opacity 1.3s var(--ease), transform 1.3s var(--ease);
-        }
-        .tl-entry.visible { opacity: 1; transform: none; filter: none; }
-        .tl-entry .tl-date, .tl-entry .tl-title, .tl-entry .tl-body {
-            opacity: 0; transform: translateY(18px);
-            transition: opacity 1.1s var(--ease), transform 1.1s var(--ease), background .3s, color .3s;
-        }
-        .tl-entry.visible .tl-date  { opacity: 1; transform: none; transition-delay: .15s; }
-        .tl-entry.visible .tl-title { opacity: 1; transform: none; transition-delay: .3s; }
-        .tl-entry.visible .tl-body  { opacity: 1; transform: none; transition-delay: .45s; }
-        .tl-entry.visible .tl-dot { animation: dotPop 1.1s var(--ease) backwards; }
-        @keyframes dotPop { from { transform: scale(0) rotate(120deg); } to { transform: none; } }
-        .tl-photo { clip-path: inset(0 100% 0 0); transition: clip-path 1.8s .7s var(--ease), filter .5s; }
-        .tl-entry.visible .tl-photo { clip-path: inset(0); }
-
-        /* huy hiệu giải thưởng: ánh sáng lướt qua; nhãn NEW thở nhẹ */
-        .award-row { position: relative; overflow: hidden; }
-        .award-row::after {
-            content: ''; position: absolute; top: 0; left: -60%; width: 40%; height: 100%;
-            background: linear-gradient(100deg, transparent, rgba(255,240,200,.22), transparent);
-            transform: skewX(-20deg); animation: sheen 6s 2s ease-in-out infinite; pointer-events: none;
-        }
-        @keyframes sheen { 0% { left: -60%; } 30%, 100% { left: 150%; } }
-        .tag-new { animation: tagPulse 2.8s ease-in-out infinite; }
-        @keyframes tagPulse {
-            0% { box-shadow: 0 0 0 0 rgba(197,160,89,.55); }
-            70%, 100% { box-shadow: 0 0 0 9px rgba(197,160,89,0); }
-        }
-
-        /* nhịp xuất hiện lần lượt (đặt cuối để thắng các quy tắc phía trên) */
-        .reveal.reveal-d1 { transition-delay: .15s; }
-        .reveal.reveal-d2 { transition-delay: .3s; }
-        .g-card.reveal.reveal-d1 { transition-delay: .2s; }
-        .g-card.reveal.reveal-d2 { transition-delay: .4s; }
-        /* ── TỐI ƯU HIỆU NĂNG: tắt hiệu ứng nền lặp vô hạn ── */
-        .staff-bg { display: none; }
-        .header-banner-img, .stage-fullwidth-img, .hero-name, .name-line.gold,
-        .avatar-wrap, .key-w, .key-b, .tag-new { animation: none !important; }
-        .award-row::after { display: none; }
-        nav.scrolled { backdrop-filter: none !important; background: rgba(6,6,6,.96) !important; }
-        /* ── TỐI ƯU ẢNH: bỏ filter/clip-path/scale nặng, dùng opacity + transform (GPU) ── */
-        #bg-piano-layer { opacity: .36; }
-        .stage-fullwidth-img { filter: none !important; opacity: .8; }
-        .perf-split-img img, .g-card img, .duo-photo-section img, .tl-photo {
-            filter: none !important; opacity: .75; transition: opacity .4s ease !important;
-        }
-        .perf-split-img img { opacity: .7; }
-        .duo-photo-section img { opacity: .5; }
-        .g-card img, .perf-split-img img { transform: none !important; }
-        .g-card:hover img, .perf-split:hover .perf-split-img img, .tl-entry:hover .tl-photo, .duo-photo-section:hover img { opacity: 1; }
-        .g-card.reveal, .tl-photo, .duo-photo-section.reveal { clip-path: none !important; }
-        .g-card.reveal { opacity: 0; transition: opacity .9s var(--ease), transform .9s var(--ease) !important; }
-        .g-card.reveal.visible { opacity: 1; }
-        .duo-photo-section.reveal { opacity: 0; transition: opacity .9s var(--ease) !important; }
-        .duo-photo-section.reveal.visible { opacity: 1; }
-        .tl-photo { transition: opacity .4s ease !important; }
-        img { content-visibility: auto; }
-        /* ── BỐ CỤC ẢNH: hiện đầy đủ theo tỉ lệ thật ── */
-        .stage-fullwidth { height: auto; max-height: none; }
-        img.stage-fullwidth-img { position: relative; inset: auto; display: block; width: 100%; height: auto; transform: none !important; }
-        .gallery-grid { display: block; columns: 3; column-gap: 22px; }
-        .g-card { height: auto !important; break-inside: avoid; margin-bottom: 22px; }
-        .g-card img { height: auto; }
-        .perf-split { align-items: center; min-height: 0; }
-        .perf-split-img { height: auto !important; }
-        .perf-split-img img { height: auto; }
-        .duo-photo-section { height: auto; }
-        .duo-photo-section img { height: auto; }
-        .tl-photo { height: auto; max-width: 100%; }
-        @media (max-width: 900px) { .gallery-grid { columns: 2; } }
-        @media (max-width: 560px) { .gallery-grid { columns: 1; } }
-        /* ── BỐ CỤC ẢNH V2 ── */
-        .stage-fullwidth, .duo-photo-section { width: calc(100% - 48px); max-width: 1100px; margin-left: auto; margin-right: auto; height: auto; }
-        .duo-photo-section { margin-top: 70px; }
-        .stage-fullwidth { margin-top: 40px; margin-bottom: 40px; }
-        .gallery-grid { display: flex; flex-wrap: wrap; gap: 22px; columns: auto; }
-        .g-card { flex: var(--ar) 1 calc(var(--ar) * 260px); min-width: 0; margin: 0; height: auto !important; cursor: default; user-select: none; -webkit-user-select: none; }
-        .g-card img { width: 100%; height: auto; aspect-ratio: var(--ar); object-fit: cover; pointer-events: none; -webkit-user-drag: none; }
-        @media (max-width: 700px) { .g-card { flex: 1 1 100%; } }
-        /* ── DÒNG THÀNH TÍCH: không ảnh ── */
-        .award-row::before, .award-row::after { display: none; }
-        /* ── TIN TỨC: dạng danh sách, ảnh nhỏ cố định ── */
-        .news-list { border-top: 1px solid var(--border); }
-        .news-row { display: grid; grid-template-columns: 130px 100px 1fr 24px; align-items: center; gap: 28px; padding: 22px 14px; border-bottom: 1px solid var(--border); color: inherit; text-decoration: none; }
-        .news-thumb { width: 130px; height: 82px; overflow: hidden; border: 1px solid var(--border); background: #0b0b0b; display: flex; align-items: center; justify-content: center; color: rgba(197,160,89,.45); font-size: 1.3rem; }
-        .news-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
-        .news-date { font-size: .78rem; font-weight: 700; letter-spacing: .14em; color: var(--gold); }
-        .news-title { font-family: var(--font-display); font-size: 1.35rem; font-weight: 600; color: var(--text); }
-        .news-text { margin-top: 6px; font-size: .85rem; color: var(--muted); }
-        .news-arrow { color: var(--muted); font-size: .8rem; }
-        @media (max-width: 700px) {
-            .news-row { grid-template-columns: 90px 1fr 16px; gap: 14px; }
-            .news-thumb { width: 90px; height: 60px; grid-row: span 2; }
-            .news-date { grid-column: 2; }
-            .news-main { grid-column: 2; }
-            .news-arrow { grid-column: 3; grid-row: 1 / span 2; }
-        }
-        /* ── TRÌNH CHIẾU KHÁM PHÁ (viết lại: chỉ animate transform/opacity → mượt, không giật) ── */
-        #show { --ez: cubic-bezier(.77,0,.18,1); --out: cubic-bezier(.16,1,.3,1); position: fixed; inset: 0; z-index: 2000; background: #060606; color: var(--text); overflow: hidden; visibility: hidden; clip-path: circle(0 at var(--ox,50%) var(--oy,50%)); transition: clip-path 1s var(--ez), visibility 0s 1s; }
-        #show.open { visibility: visible; clip-path: circle(150vmax at var(--ox,50%) var(--oy,50%)); transition: clip-path 1.2s var(--ez); }
-        #show .stage { position: absolute; inset: 0; }
-
-        /* Cảnh: chồng lớp, cảnh mới mờ dần vào, cảnh cũ mờ dần ra (không bao giờ "biến mất đột ngột") */
-        #show .sl { position: absolute; inset: 0; display: flex; align-items: center; visibility: hidden; overflow: hidden; opacity: 0; }
-        #show .sl.on, #show .sl.out { visibility: visible; }
-        #show .sl.on { z-index: 3; opacity: 1; transition: opacity 1.2s ease; }
-        #show .sl.out { z-index: 2; opacity: 0; transition: opacity 1s ease .55s; }
-        #show .sl.nb { background: radial-gradient(ellipse 70% 60% at 75% 30%, rgba(197,160,89,.14), transparent 70%), radial-gradient(ellipse 60% 50% at 15% 85%, rgba(197,160,89,.07), transparent 70%); }
-        #show .k-quote, #show .k-award, #show .k-list { background: radial-gradient(ellipse 70% 60% at 75% 30%, rgba(197,160,89,.14), transparent 70%); }
-
-        /* Nền: Ken Burns trôi chậm liên tục */
-        #show .bg { position: absolute; inset: -4%; background: center/cover no-repeat; scale: 1.14; will-change: transform; }
-        #show .bg::after { content: ""; position: absolute; inset: 0; background: rgba(6,6,6,.5); }
-        #show .bg.bl::after { background: rgba(6,6,6,.74); }
-        #show .on .bg { animation: kb 24s linear forwards; }
-        @keyframes kb { from { scale: 1.14; translate: 0 0; } to { scale: 1.02; translate: var(--kx,-2%) var(--ky,-1.5%); } }
-        #show .k-cover::after, #show .k-photo::after, #show .k-end::after { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(90deg, rgba(6,6,6,.82), rgba(6,6,6,.1) 70%), linear-gradient(0deg, rgba(6,6,6,.75), transparent 50%); pointer-events: none; }
-
-        /* Cảnh ảnh lớn: để ảnh sáng, rõ, thấy gần như nguyên khung; chỉ tối nhẹ ở đáy để chữ dễ đọc */
-        #show .k-photo .bg { inset: 0; scale: 1; }
-        #show .k-photo .bg::after { background: rgba(6,6,6,.06); }
-        #show .k-photo.on .bg { animation: kbp 24s linear forwards; }
-        @keyframes kbp { from { scale: 1; translate: 0 0; } to { scale: 1.07; translate: var(--kx,-1%) var(--ky,-.8%); } }
-        #show .k-photo::after { background: linear-gradient(0deg, rgba(6,6,6,.82) 0%, rgba(6,6,6,.45) 22%, transparent 48%), linear-gradient(90deg, rgba(6,6,6,.35), transparent 45%); }
-        #show .k-photo .ey, #show .k-photo .h, #show .k-photo .p { text-shadow: 0 2px 18px rgba(0,0,0,.75); }
-        #show .k-cover .bg { inset: 0; scale: 1.02; }
-        #show .k-cover .bg::after, #show .k-end .bg::after { background: rgba(6,6,6,.22); }
-        #show .k-cover.on .bg { animation: kbp 24s linear forwards; }
-        #show .k-end::after { background: radial-gradient(ellipse 60% 55% at 50% 50%, rgba(6,6,6,.62), rgba(6,6,6,.2) 100%), linear-gradient(0deg, rgba(6,6,6,.75), transparent 55%); }
-        #show .k-end .bg::after { background: rgba(6,6,6,.18); }
-        /* Cảnh chia đôi: nền bớt tối, ảnh chính to hơn */
-        #show .bg.bl::after { background: rgba(6,6,6,.6); }
-
-        /* Khối nội dung: vào có zoom nhẹ rồi trôi chậm; ra thì bay lên + mờ (transition tách riêng khỏi animation) */
-        #show .in { position: relative; z-index: 2; width: 100%; max-width: 1440px; margin: 0 auto; padding: 0 clamp(24px,7vw,110px); transition: transform .9s var(--ez), opacity .7s ease; }
-        #show .on .in { animation: inz 1.8s var(--out) .3s backwards, drift 22s linear 2.1s forwards; }
-        @keyframes inz { from { scale: 1.07; } to { scale: 1; } }
-        @keyframes drift { from { translate: 0 0; scale: 1; } to { translate: calc(var(--ix,0px) * -.35) -14px; scale: 1.03; } }
-        #show .out .in { opacity: 0; transform: translate3d(var(--ex,0px), -34px, 0) scale(1.05); }
-
-        #show .ct { text-align: center; }
-        #show .ct .h, #show .ct .p { margin-inline: auto; }
-        #show .bt { align-self: flex-end; padding-bottom: 16vh; }
-        #show .ey { font-size: .85rem; letter-spacing: .05em; color: var(--gold-light); margin-bottom: 1.1rem; }
-        #show .h { font: 300 clamp(2.3rem,6vw,5.8rem)/1.04 var(--font-display); letter-spacing: -.01em; max-width: 16ch; }
-        #show .h em { font-style: italic; color: var(--gold-light); }
-        #show .p { font-size: clamp(.95rem,1.3vw,1.1rem); line-height: 1.75; color: rgba(240,236,228,.76); max-width: 46ch; margin-top: 1.4rem; }
-        #show .nm { font: 300 clamp(3.6rem,13vw,12rem)/.92 var(--font-display); letter-spacing: -.02em; }
-        #show .nm .g { color: var(--gold); font-style: italic; }
-        #show .q blockquote { font: italic 300 clamp(1.9rem,4.6vw,4.2rem)/1.25 var(--font-display); max-width: 26ch; margin: 0 auto; }
-        #show .q .r { display: inline-block; --ix: 0px; --iy: 34px; }
-        #show .qm { font: 300 clamp(6rem,14vw,12rem)/.6 var(--font-display); color: var(--gold); height: .45em; }
-
-        /* Từng phần tử: trượt vào lần lượt (stagger) */
-        #show .r { opacity: 0; translate: var(--ix,0px) var(--iy,40px); }
-        #show .on .r { animation: rise 1.1s var(--out) calc(.55s + var(--d,0) * .11s) forwards; }
-        @keyframes rise { to { opacity: 1; translate: 0 0; } }
-        #show .h.r, #show .nm.r { opacity: 1; translate: none; animation: none !important; }
-
-        /* Tiêu đề: từng chữ trồi lên khỏi mặt nạ */
-        #show .wm { display: inline-block; overflow: hidden; vertical-align: top; padding: .06em .08em .2em; margin: -.06em -.08em -.2em; }
-        #show .wi { display: inline-block; translate: 0 118%; rotate: 8deg; transform-origin: 0 100%; }
-        #show .on .wi { animation: wup 1.2s var(--out) calc(.5s + var(--w,0) * .085s) forwards; }
-        @keyframes wup { to { translate: 0 0; rotate: 0deg; } }
-
-        /* Chi tiết nhỏ */
-        #show .on .ln { animation: rise 1.1s var(--out) calc(.55s + var(--d,0) * .11s) forwards, lnd 1.3s var(--out) calc(.7s + var(--d,0) * .11s) backwards; }
-        #show .ln { transform-origin: left; }
-        @keyframes lnd { from { scale: 0 1; } }
-        #show .on .qm { animation: rise 1.1s var(--out) .5s forwards, qmf 4s ease-in-out 1.7s infinite alternate; }
-        @keyframes qmf { from { scale: 1; } to { scale: 1.1; } }
-        #show .ic { position: relative; width: 64px; height: 64px; display: grid; place-items: center; margin-bottom: 1.6rem; border: 1px solid rgba(197,160,89,.55); border-radius: 50%; color: var(--gold-light); font-size: 1.4rem; }
-        #show .ic::after { content: ""; position: absolute; inset: -1px; border-radius: 50%; border: 1px solid rgba(232,201,122,.6); animation: ring 2.8s ease-out 1.4s infinite; }
-        @keyframes ring { from { transform: scale(1); opacity: .8; } to { transform: scale(1.9); opacity: 0; } }
-        #show .tg { margin-top: 1.6rem; }
-        #show .tg span { display: inline-block; margin: 0 8px 8px 0; padding: 6px 14px; border: 1px solid rgba(197,160,89,.4); color: var(--gold-light); font-size: .8rem; }
-        #show .on .tg span { animation: pop .8s var(--out) calc(1.1s + var(--tn,0) * .08s) backwards; }
-        @keyframes pop { from { opacity: 0; translate: 0 14px; scale: .8; } }
-
-        /* Bố cục chia đôi: ảnh có khung vàng, mở màn bằng clip, nổi nhẹ, ánh sáng quét */
-        #show .sp { display: grid; grid-template-columns: 1fr 1.05fr; gap: clamp(28px,6vw,100px); align-items: center; }
-        #show .sp .h { font-size: clamp(2rem,4.4vw,4.2rem); max-width: 18ch; }
-        #show .fw { position: relative; justify-self: center; width: fit-content; max-width: 100%; box-shadow: 0 30px 80px rgba(0,0,0,.55); }
-        #show .on .fw { animation: fwIn 1.5s var(--out) .35s backwards, floaty 7s ease-in-out 1.85s infinite alternate; }
-        @keyframes fwIn { from { opacity: 0; scale: .86; rotate: -2deg; translate: var(--ix,0px) 40px; } }
-        @keyframes floaty { from { translate: 0 0; rotate: 0deg; } to { translate: 0 -10px; rotate: .6deg; } }
-        #show .fw::after { content: ""; position: absolute; inset: 16px -16px -16px 16px; border: 1px solid rgba(197,160,89,.4); z-index: -1; }
-        #show .on .fw::after { animation: fwa 1.4s var(--out) .8s backwards, frm 6s ease-in-out 2.2s infinite alternate; }
-        @keyframes fwa { from { opacity: 0; translate: -26px -26px; } }
-        @keyframes frm { to { translate: 12px 12px; } }
-        #show .fr { position: relative; overflow: hidden; clip-path: var(--cp, inset(0 0 100% 0)); }
-        #show .on .fr { animation: frIn 1.4s var(--ez) .4s forwards; }
-        @keyframes frIn { to { clip-path: inset(0); } }
-        #show .fr img { display: block; width: auto; height: auto; max-width: min(100%,780px); max-height: 74vh; scale: 1.3; will-change: transform; }
-        #show .on .fr img { animation: imz 18s cubic-bezier(.2,.6,.3,1) .4s forwards; }
-        @keyframes imz { to { scale: 1.04; translate: calc(var(--ix,0px) * -.06) -1.5%; } }
-        #show .fr::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(105deg, transparent 40%, rgba(255,255,255,.2) 50%, transparent 60%); translate: -130% 0; }
-        #show .on .fr::after { animation: shine 5s ease-in-out 2s infinite; }
-        @keyframes shine { 0% { translate: -130% 0; } 40%, 100% { translate: 130% 0; } }
-
-        /* Thành tích */
-        #show .aw { max-width: 1100px; margin: 0 auto 0 0; }
-        #show .aw .h { font-size: clamp(2rem,4.6vw,4.4rem); max-width: 20ch; }
-        #show .ln { width: 90px; height: 1px; background: var(--gold); margin: 1.8rem 0 1.2rem; }
-        #show .al { font: italic 300 clamp(1.4rem,3vw,2.5rem)/1.3 var(--font-display); color: var(--gold-light); max-width: 26ch; }
-        #show .gh { position: absolute; right: -2vw; bottom: -6vw; z-index: 1; font: 300 clamp(9rem,30vw,32rem)/1 var(--font-display); color: transparent; -webkit-text-stroke: 1px rgba(197,160,89,.18); pointer-events: none; opacity: 0; will-change: transform; }
-        #show .on .gh { animation: ghin 2s ease-out .6s forwards, gh 24s linear .6s forwards; }
-        @keyframes ghin { to { opacity: 1; } }
-        @keyframes gh { from { translate: 6% 0; } to { translate: -5% 0; } }
-
-        /* Trang Thành tích gộp: tiêu đề bên trái, các mốc nối tiếp nhau bên phải */
-        #show .k-awards .bg::after { background: rgba(6,6,6,.78); }
-        #show .aw2 { display: grid; grid-template-columns: minmax(0,.75fr) minmax(0,1.7fr); gap: clamp(24px,5vw,80px); align-items: center; }
-        #show .aw2 .h { font-size: clamp(2.2rem,4.4vw,4rem); max-width: 10ch; }
-        #show .ar { --ix: 46px; --iy: 0px; position: relative; display: grid; grid-template-columns: 8.5rem 1fr; column-gap: 1.2rem; row-gap: .15rem; padding: clamp(.4rem,1.15vh,.8rem) 0; }
-        #show .ar::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: rgba(197,160,89,.3); transform-origin: left; }
-        #show .on .ar::after { animation: lnd2 1s var(--out) calc(.8s + var(--d,0) * .11s) backwards; }
-        #show .ad { grid-row: span 2; padding-top: .3rem; font-size: .78rem; letter-spacing: .06em; color: var(--gold-light); }
-        #show .at { font: 500 min(1.4rem,2.6vh) / 1.25 var(--font-display); }
-        #show .aa { font-size: clamp(.8rem,1vw,.95rem); line-height: 1.45; color: rgba(240,236,228,.72); }
-        #show .aa i { margin-right: .55rem; color: var(--gold); }
-
-        /* Danh sách */
-        #show .ls { list-style: none; display: grid; gap: 1.2rem; }
-        #show .ls li { position: relative; padding-left: 1.6rem; font-size: clamp(1rem,1.5vw,1.25rem); line-height: 1.6; color: rgba(240,236,228,.85); }
-        #show .ls li::before { content: ""; position: absolute; left: 0; top: .8em; width: .7rem; height: 1px; background: var(--gold); transform-origin: left; }
-        #show .on .ls li::before { animation: lnd2 .8s var(--out) calc(.9s + var(--d,0) * .11s) backwards; }
-        @keyframes lnd2 { from { scale: 0 1; } }
-        #show .ls strong { color: var(--gold-light); font-weight: 600; }
-
-        /* Kết */
-        #show .cl { list-style: none; display: grid; gap: .5rem; margin-top: 1.4rem; color: rgba(240,236,228,.82); }
-        #show .cl i { width: 1.2em; margin-right: .6rem; color: var(--gold); }
-        #show .row { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 2rem; }
-        #show .bn { display: inline-flex; align-items: center; gap: .6rem; padding: 12px 22px; border: 1px solid rgba(197,160,89,.6); background: rgba(6,6,6,.7); color: var(--text); font: 500 .9rem var(--font-body); text-decoration: none; cursor: pointer; transition: background .3s, color .3s; }
-        #show .bn:hover { background: var(--gold); color: #060606; }
-
-        /* Lớp hiệu ứng toàn màn hình (chỉ transform/opacity) */
-        #show .pt { position: absolute; inset: 0; z-index: 4; pointer-events: none; overflow: hidden; }
-        #show .pt i { position: absolute; bottom: -10px; width: var(--s); height: var(--s); border-radius: 50%; background: radial-gradient(circle, var(--gold-light) 30%, rgba(232,201,122,0) 70%); opacity: 0; will-change: transform, opacity; animation: pf var(--t) linear var(--w) infinite; }
-        @keyframes pf { 0% { transform: translate3d(0,0,0); opacity: 0; } 15% { opacity: .7; } 100% { transform: translate3d(30px,-110vh,0); opacity: 0; } }
-        #show .beam { position: absolute; top: -20%; left: 0; width: 34vw; height: 140%; z-index: 4; pointer-events: none; will-change: transform; background: linear-gradient(100deg, transparent, rgba(232,201,122,.07), rgba(255,255,255,.1), rgba(232,201,122,.07), transparent); transform: translate3d(-50vw,0,0) skewX(-14deg); animation: beam 8s ease-in-out infinite; }
-        @keyframes beam { 0% { transform: translate3d(-50vw,0,0) skewX(-14deg); } 55%, 100% { transform: translate3d(130vw,0,0) skewX(-14deg); } }
-        #show .fx { position: absolute; inset: 0; z-index: 5; pointer-events: none; opacity: 0; background: radial-gradient(circle at 50% 50%, rgba(232,201,122,.4), transparent 60%); }
-        #show .wipe { position: absolute; top: -10%; left: 0; width: 50vw; height: 120%; z-index: 6; pointer-events: none; opacity: 0; will-change: transform, opacity; background: linear-gradient(90deg, transparent, rgba(197,160,89,.22), rgba(255,244,214,.38), rgba(197,160,89,.22), transparent); }
-        #show .lb { position: absolute; left: 0; right: 0; height: 5.5vh; background: #000; z-index: 8; transform: scaleY(0); }
-        #show .lb.t { top: 0; transform-origin: top; } #show .lb.b { bottom: 0; transform-origin: bottom; }
-        #show.open .lb { transform: none; transition: transform 1.4s var(--ez) .7s; }
-
-        /* HUD */
-        #show .hud { position: absolute; left: 0; right: 0; z-index: 10; display: flex; align-items: center; gap: 16px; padding: 22px clamp(20px,4vw,56px); }
-        #show .top { top: 0; justify-content: space-between; background: linear-gradient(rgba(6,6,6,.65), transparent); }
-        #show .meta { display: flex; align-items: baseline; gap: 18px; font-size: .88rem; }
-        #show .chap { color: var(--gold-light); }
-        #show .acts { display: flex; gap: 10px; }
-        #show .cb { width: 42px; height: 42px; flex: none; border-radius: 50%; border: 1px solid rgba(197,160,89,.45); background: rgba(6,6,6,.6); color: var(--text); cursor: pointer; transition: background .3s, color .3s; }
-        #show .cb:hover { background: var(--gold); color: #060606; }
-        #show :focus-visible { outline: 2px solid var(--gold-light); outline-offset: 3px; }
-        #show .bar { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; z-index: 10; background: rgba(240,236,228,.14); }
-        #show .bar i { display: block; height: 100%; background: var(--gold-light); transform-origin: left; transform: scaleX(0); }
-        @keyframes fw { to { transform: scaleX(1); } }
-        #show .nv { position: absolute; top: 50%; z-index: 10; width: 54px; height: 54px; margin-top: -27px; display: grid; place-items: center; border-radius: 50%; border: 1px solid rgba(197,160,89,.5); background: rgba(6,6,6,.55); color: var(--text); font-size: 1rem; cursor: pointer; transition: background .3s, color .3s, opacity .4s, transform .35s var(--out); }
-        #show .nv.pv { left: clamp(12px,2.5vw,36px); } #show .nv.nx { right: clamp(12px,2.5vw,36px); }
-        #show .nv:hover { background: var(--gold); color: #060606; }
-        #show .nv.pv:hover { transform: translateX(-4px); } #show .nv.nx:hover { transform: translateX(4px); }
-        #show .nv:active { scale: .92; }
-        #show .nv.dis { opacity: 0; pointer-events: none; }
-
-        #show.paused *, #show.paused *::before, #show.paused *::after { animation-play-state: paused !important; }
-
-        @media (max-width: 820px) {
-            #show .sp { grid-template-columns: 1fr; gap: 26px; align-content: center; }
-            #show .fw { order: -1; max-width: 80%; }
-            #show .fw::after { inset: 10px -10px -10px 10px; }
-            #show .fr img { max-height: 36vh; }
-            #show .bt { padding-bottom: 18vh; }
-            #show .gh { font-size: 48vw; }
-            #show .cb { width: 38px; height: 38px; }
-            #show .k-awards { overflow-y: auto; align-items: flex-start; }
-            #show .k-awards .in { margin: auto; padding-top: 76px; padding-bottom: 40px; }
-            #show .aw2 { grid-template-columns: 1fr; gap: 12px; }
-            #show .aw2 .h { font-size: 2rem; max-width: none; }
-            #show .ar { grid-template-columns: 1fr; padding: .55rem 0; }
-            #show .ad { grid-row: auto; padding-top: 0; }
-            #show .at { font-size: 1.1rem; }
-            #show .nv { width: 40px; height: 40px; margin-top: -20px; font-size: .85rem; }
-            #show .nv.pv { left: 8px; } #show .nv.nx { right: 8px; }
-        }
-        /* Lưu ý: cố ý KHÔNG tắt animation theo prefers-reduced-motion, vì Windows (tắt "Show animations", chế độ tiết kiệm pin) và macOS (Reduce Motion) báo cờ này làm trình chiếu đứng yên trên PC/laptop. */
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Diệp Anh Nam, sinh năm 2005, là một người biểu diễn Piano chuyên nghiệp và những hoạt động của anh ấy được gửi gắm tại đây." />
+  <meta property="og:title" content="Diệp Anh Nam (Dieannam) Piano" />
+  <meta property="og:description" content="Diệp Anh Nam, sinh năm 2005, là một người biểu diễn Piano chuyên nghiệp và những hoạt động của anh ấy được gửi gắm tại đây." />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="vi_VN" />
+  <meta property="og:url" content="https://dieannam.github.io/" />
+  <meta property="og:image" content="https://dieannam.github.io/headerbg.webp" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://dieannam.github.io/headerbg.webp" />
+  <title>Diệp Anh Nam (Dieannam) — Người biểu diễn Piano tự do</title>
+  <!-- Google Fonts hỗ trợ đầy đủ dấu Tiếng Việt theo phong cách Mincho & Gothic Nhật Bản -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700;800;900&family=Noto+Serif+JP:wght@500;700;900&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
 </head>
 <body>
 
-    <div id="scrollProgress"></div>
-    <div id="bg-piano-layer"><img src="bgpiano.webp" alt="" width="472" height="1024" decoding="async"></div>
-    <div class="page-in"></div>
+  <!-- =======================================================================
+       SLOT 01: KHUNG NỀN CHẠY VÒNG LẶP VÔ HẠN (BACKGROUND MARQUEE)
+       - Mặc định hiển thị chữ lớn nền chìm + khung X; khi có ảnh pattern/typo nền,
+         chỉ cần chèn thẻ <img> vào thay thế .x-box
+       ======================================================================= -->
+  <div class="bg-loop" aria-hidden="true">
+    <div class="bg-row bg-row--1" data-marquee data-speed="110">
+      <div class="bg-row__item"><span>Diệp Anh Nam</span><span>@diean.nam</span><span>Diệp Anh Nam</span><span>@diean.nam</span><span>Diệp Anh Nam</span><span>@diean.nam</span><span>Diệp Anh Nam</span><span>@diean.nam</span></div>
+      <div class="bg-row__item"><span>Diệp Anh Nam</span><span>@diean.nam</span><span>Diệp Anh Nam</span><span>@diean.nam</span><span>Diệp Anh Nam</span><span>@diean.nam</span><span>Diệp Anh Nam</span><span>@diean.nam</span></div>
+    </div>
+    <div class="bg-row bg-row--2" data-marquee data-speed="90">
+      <div class="bg-row__item"><span>piano</span><span>@diean.nam</span><span>piano</span><span>@diean.nam</span><span>piano</span><span>@diean.nam</span><span>piano</span><span>@diean.nam</span></div>
+      <div class="bg-row__item"><span>piano</span><span>@diean.nam</span><span>piano</span><span>@diean.nam</span><span>piano</span><span>@diean.nam</span><span>piano</span><span>@diean.nam</span></div>
+    </div>
+    <div class="bg-row bg-row--3" data-marquee data-speed="140">
+      <div class="bg-row__item"><span>Piano</span><span>Diệp Anh Nam</span><span>Piano</span><span>Diệp Anh Nam</span><span>Piano</span><span>Diệp Anh Nam</span><span>Piano</span><span>Diệp Anh Nam</span></div>
+      <div class="bg-row__item"><span>Piano</span><span>Diệp Anh Nam</span><span>Piano</span><span>Diệp Anh Nam</span><span>Piano</span><span>Diệp Anh Nam</span><span>Piano</span><span>Diệp Anh Nam</span></div>
+    </div>
+    <div class="bg-row bg-row--4" data-marquee data-speed="170">
+      <div class="bg-row__item"><span>@diean.nam</span><span>piano</span><span>@diean.nam</span><span>piano</span><span>@diean.nam</span><span>piano</span><span>@diean.nam</span><span>piano</span></div>
+      <div class="bg-row__item"><span>@diean.nam</span><span>piano</span><span>@diean.nam</span><span>piano</span><span>@diean.nam</span><span>piano</span><span>@diean.nam</span><span>piano</span></div>
+    </div>
+    <div class="bg-row bg-row--5" data-marquee data-speed="100">
+      <div class="bg-row__item"><span>Diệp Anh Nam</span><span>piano</span><span>Diệp Anh Nam</span><span>piano</span><span>Diệp Anh Nam</span><span>piano</span><span>Diệp Anh Nam</span><span>piano</span></div>
+      <div class="bg-row__item"><span>Diệp Anh Nam</span><span>piano</span><span>Diệp Anh Nam</span><span>piano</span><span>Diệp Anh Nam</span><span>piano</span><span>Diệp Anh Nam</span><span>piano</span></div>
+    </div>
+  </div>
 
-    <div class="staff-bg" aria-hidden="true">
-        <span></span><span></span><span></span><span></span><span></span>
+  <!-- THANH ĐIỀU HƯỚNG CỐ ĐỊNH KIỂU NHÃN BIÊN TẬP NHẬT -->
+  <header class="header">
+    <a href="#hero" class="header__logo logo-lockup js-anchor" aria-label="DIEAN NAM"><span class="logo-crop logo-crop--frame header__mark"><img src="Logo_N_Official.png" alt="DIEAN NAM" decoding="async"></span><span class="wordmark" role="img" aria-label="dieannam"><img src="dieannamlogo.png" alt="" decoding="async"></span></a>
+
+    <nav class="nav-strip" data-anim="down" data-delay="0.4">
+      <a href="#manifesto" class="js-anchor">Hồ sơ ↗</a>
+      <a href="#works" class="js-anchor">Tin tức ↗</a>
+      <a href="#archive" class="js-anchor">Hình ảnh ↗</a>
+      <a href="#awards" class="js-anchor">Thành tích ↗</a>
+      <button type="button" class="nav-strip__cta" data-open-modal="contactModal">Liên hệ ↗</button>
+    </nav>
+  </header>
+
+  <main class="wrapper">
+
+    <!-- HERO -->
+    <section id="hero" class="hero">
+      <div class="hero__side-label hero__side-label--left" aria-hidden="true">Freestyle · Arranger</div>
+
+      <div class="hero__center">
+        <div class="hero__frame">
+          <div class="hero__frame--inner">
+            <div class="hero__split">
+              <div class="hero__cover">
+                <span class="logo-crop logo-crop--plain hero__logo"><img src="Logo_N_Official_ver2.png" alt="Diệp Anh Nam (Dieannam)" decoding="async"></span>
+                <span class="hero__kicker">Freestyle · Arranger</span>
+                <h1 class="hero__title">Diệp Anh Nam</h1>
+                <span class="hero__year">Người biểu diễn Piano · Pop Rock Piano · TP. Hồ Chí Minh</span>
+              </div>
+            </div>
+            <div class="hero__split" aria-hidden="true">
+              <div class="hero__cover">
+                <span class="logo-crop logo-crop--plain hero__logo"><img src="Logo_N_Official_ver2.png" alt="" decoding="async"></span>
+                <span class="hero__kicker">Freestyle · Arranger</span>
+                <div class="hero__title">Diệp Anh Nam</div>
+                <span class="hero__year">Người biểu diễn Piano · Pop Rock Piano · TP. Hồ Chí Minh</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero__action" data-anim="lines" data-delay="0.6">
+          <div data-content>
+            <a href="#manifesto" class="btn-solid js-anchor">
+              <span data-text="rotate">
+                <span class="text">Khám phá ↓</span>
+                <span class="text" aria-hidden="true">Khám phá ↓</span>
+              </span>
+            </a>
+          </div>
+        </div>
+
+        <div class="hero__social">
+          <a href="https://www.instagram.com/diean.nam" target="_blank" rel="noopener">Instagram ↗</a>
+          <a href="https://www.facebook.com/dieannam" target="_blank" rel="noopener">Facebook ↗</a>
+        </div>
+      </div>
+
+      <div class="hero__side-label hero__side-label--right" aria-hidden="true">TP. Hồ Chí Minh</div>
+    </section>
+
+    <!-- HỒ SƠ -->
+    <section id="manifesto" class="editorial-sheet">
+      <div class="editorial-grid">
+        <div class="editorial-cell editorial-cell--vertical-title">
+          <span class="vertical-sub">01 — Giới thiệu</span>
+          <h2 class="vertical-main" data-anim="mask">
+            <span data-content>Hồ sơ<br />cá nhân</span>
+          </h2>
+        </div>
+
+        <div class="editorial-cell editorial-cell--bio" data-anim="fade" data-delay="0.15">
+          <div>
+            <img class="bio-avatar" src="avatar.png" width="96" height="96" alt="Chân dung Diệp Anh Nam (Dieannam)" decoding="async">
+            <p class="bio-role">Người biểu diễn Piano tự do hệ chuyên nghiệp</p>
+            <p class="bio-text">
+              Diệp Anh Nam, sinh năm 2005, là một người biểu diễn Piano chuyên nghiệp và những hoạt động của anh ấy được gửi gắm tại đây.
+            </p>
+          </div>
+          <div class="stat-row">
+            <div class="stat-num">2005<span class="stat-unit">sinh năm</span></div>
+            <span class="stat-tag">NGƯỜI BIỂU DIỄN PIANO</span>
+          </div>
+        </div>
+
+        <div class="editorial-cell editorial-cell--kanji-grid" data-anim="lines" data-delay="0.2">
+          <div data-content class="giant-chars">
+            <span>Piano</span><span>Solo</span><span>Duo</span><span>Pop</span><span>Jazz Fusion</span><span>Freestyle</span>
+          </div>
+        </div>
+
+        <div class="editorial-cell editorial-cell--vertical-notes" data-anim="fade" data-delay="0.25">
+          <div class="v-columns">
+            <p>dieannam177@gmail.com</p>
+            <p>TP. Hồ Chí Minh</p>
+            <p>Freestyle · Arranger</p>
+          </div>
+          <div class="cell-caption">Liên hệ</div>
+        </div>
+      </div>
+
+      <div class="honor-board" data-anim="fade" data-delay="0.1">
+        <div class="honor-cell honor-cell--big"><small>Crescendo 2026 · Piano Quốc tế</small><strong>Giải Nhất</strong><em>Piano ứng dụng · Bảng D Competition</em></div>
+        <div class="honor-cell"><small>Piano toàn quốc Đại Ngàn 2025</small><strong>Giải Nhất (A)</strong><em>Bảng D · Chuyên nghiệp</em></div>
+        <div class="honor-cell honor-cell--ink"><small>Zhongsin VietNam 2026</small><strong>Huy chương Vàng</strong><em>Bảng D · Chuyên nghiệp</em></div>
+        <div class="honor-cell"><small>Melody No.2 Band</small><strong>Giải Vàng</strong><em>Bảng A · Chuyên nghiệp</em></div>
+        <div class="honor-cell"><small>Van Hien Harmony 2024</small><strong>Giải Ba</strong><em>Nhạc Nhẹ · Chuyên nghiệp</em></div>
+        <div class="honor-cell honor-cell--ink"><small>Vũ Điệu Piano 2025</small><strong>Ấn tượng nhất</strong><em>Song tấu</em></div>
+        <div class="honor-cell"><small>Vietnam’s Piano Got Talent 2025</small><strong>Tranh tài trực tiếp</strong><em>Nha Trang</em></div>
+      </div>
+
+      <div class="mini-marquee" data-anim="extend" data-delay="0.2">
+        <div class="mini-marquee__track" data-marquee data-speed="65">
+          <div class="mini-marquee__item">
+            <span class="wordmark"><img src="dieannamlogo.png" alt="" decoding="async"></span>
+            <span class="wordmark"><img src="dieannamlogo.png" alt="" decoding="async"></span>
+            <span class="wordmark"><img src="dieannamlogo.png" alt="" decoding="async"></span>
+            <span class="wordmark"><img src="dieannamlogo.png" alt="" decoding="async"></span>
+            <span class="wordmark"><img src="dieannamlogo.png" alt="" decoding="async"></span>
+            <span class="wordmark"><img src="dieannamlogo.png" alt="" decoding="async"></span>
+            <span class="wordmark"><img src="dieannamlogo.png" alt="" decoding="async"></span>
+            <span class="wordmark"><img src="dieannamlogo.png" alt="" decoding="async"></span>
+            <span class="wordmark"><img src="dieannamlogo.png" alt="" decoding="async"></span>
+            <span class="wordmark"><img src="dieannamlogo.png" alt="" decoding="async"></span>
+            <span class="wordmark"><img src="dieannamlogo.png" alt="" decoding="async"></span>
+            <span class="wordmark"><img src="dieannamlogo.png" alt="" decoding="async"></span>
+            <span class="wordmark"><img src="dieannamlogo.png" alt="" decoding="async"></span>
+            <span class="wordmark"><img src="dieannamlogo.png" alt="" decoding="async"></span>
+            <span class="wordmark"><img src="dieannamlogo.png" alt="" decoding="async"></span>
+            <span class="wordmark"><img src="dieannamlogo.png" alt="" decoding="async"></span>
+            <span class="wordmark"><img src="dieannamlogo.png" alt="" decoding="async"></span>
+            <span class="wordmark"><img src="dieannamlogo.png" alt="" decoding="async"></span>
+            <span class="wordmark"><img src="dieannamlogo.png" alt="" decoding="async"></span>
+            <span class="wordmark"><img src="dieannamlogo.png" alt="" decoding="async"></span>
+          </div>
+          <div class="mini-marquee__item" aria-hidden="true">
+            <span class="wordmark"><img src="dieannamlogo.png" alt="" decoding="async"></span>
+            <span class="wordmark"><img src="dieannamlogo.png" alt="" decoding="async"></span>
+            <span class="wordmark"><img src="dieannamlogo.png" alt="" decoding="async"></span>
+            <span class="wordmark"><img src="dieannamlogo.png" alt="" decoding="async"></span>
+            <span class="wordmark"><img src="dieannamlogo.png" alt="" decoding="async"></span>
+            <span class="wordmark"><img src="dieannamlogo.png" alt="" decoding="async"></span>
+            <span class="wordmark"><img src="dieannamlogo.png" alt="" decoding="async"></span>
+            <span class="wordmark"><img src="dieannamlogo.png" alt="" decoding="async"></span>
+            <span class="wordmark"><img src="dieannamlogo.png" alt="" decoding="async"></span>
+            <span class="wordmark"><img src="dieannamlogo.png" alt="" decoding="async"></span>
+            <span class="wordmark"><img src="dieannamlogo.png" alt="" decoding="async"></span>
+            <span class="wordmark"><img src="dieannamlogo.png" alt="" decoding="async"></span>
+            <span class="wordmark"><img src="dieannamlogo.png" alt="" decoding="async"></span>
+            <span class="wordmark"><img src="dieannamlogo.png" alt="" decoding="async"></span>
+            <span class="wordmark"><img src="dieannamlogo.png" alt="" decoding="async"></span>
+            <span class="wordmark"><img src="dieannamlogo.png" alt="" decoding="async"></span>
+            <span class="wordmark"><img src="dieannamlogo.png" alt="" decoding="async"></span>
+            <span class="wordmark"><img src="dieannamlogo.png" alt="" decoding="async"></span>
+            <span class="wordmark"><img src="dieannamlogo.png" alt="" decoding="async"></span>
+            <span class="wordmark"><img src="dieannamlogo.png" alt="" decoding="async"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="sheet-banner">
+        <h2 class="sheet-banner__title" data-anim="mask">
+          <span data-content>“Âm nhạc không phải là sự gò bó — nó luôn có sự sáng tạo, thay đổi liên tục.”</span>
+        </h2>
+        <p class="sheet-cite">— Diệp Anh Nam</p>
+      </div>
+    </section>
+
+    <!-- SÂN KHẤU -->
+    <section class="stage" data-anim="fade">
+      <img class="stage__img" src="crescendo2026.webp" width="1920" height="1280" alt="Crescendo 2026" decoding="async">
+      <div class="stage__cap">
+        <span class="stage__tag">On Stage · Liên hoan Âm nhạc Quốc tế Crescendo 2026</span>
+        <h2 class="stage__title">Trình diễn trên sân khấu</h2>
+      </div>
+    </section>
+
+    <section class="perf">
+      <div class="perf__media">
+        <img src="dieannampiano.webp" width="1200" height="1600" loading="lazy" decoding="async" alt="Diệp Anh Nam (Dieannam) biểu diễn Piano">
+      </div>
+      <div class="perf__text" data-anim="up">
+        <p class="perf__eyebrow">Chất riêng của Anh Nam</p>
+        <h2 class="perf__title">Sân khấu là<br />ngôn ngữ của tôi</h2>
+        <p class="perf__body">Mỗi lần chạm phím đàn là một lần kể câu chuyện riêng — không theo khuôn khổ, luôn sáng tạo và bắt mắt.</p>
+      </div>
+    </section>
+
+    <!-- TIN TỨC -->
+    <section id="works" class="chapter" data-chapter>
+      <div class="chapter__wrapper">
+        <aside class="chapter__info">
+          <div class="chapter__info--sticky">
+            <div class="chapter__info--box">
+              <div data-anim="lines">
+                <div data-content>
+                  <span class="chapter__tag">CHƯƠNG 01 — TIN TỨC</span>
+                </div>
+              </div>
+              <p class="chapter__desc" data-anim="fade" data-delay="0.15">Những cột mốc mới nhất trong hành trình biểu diễn.</p>
+              <ul class="chapter__list" data-anim="fade" data-delay="0.25">
+                <li><a href="#news-1" class="js-anchor" data-underline="hover">• 01. Đạt Huy chương Vàng — Zhongsin VietNam 2026</a></li>
+                <li><a href="#news-2" class="js-anchor" data-underline="hover">• 02. Được vinh danh giải thưởng Piano</a></li>
+                <li><a href="#news-3" class="js-anchor" data-underline="hover">• 03. Giải Nhất — Crescendo 2026</a></li>
+                <li><a href="#news-4" class="js-anchor" data-underline="hover">• 04. Giải Vàng Bảng A — Melody No.2 Band</a></li>
+              </ul>
+            </div>
+          </div>
+        </aside>
+
+        <div class="chapter__content">
+          <div class="chapter__head">
+            <span class="chapter__sub">Chapter</span>
+            <div class="chapter__num">01</div>
+            <p class="chapter__tagline">Tin tức mới nhất</p>
+          </div>
+
+          <article id="news-1" class="work-item work-item--news" data-anim="up">
+            <div class="work-item__meta"><span>Thg 10 / 2026</span><span>New</span></div>
+            <img class="work-item__img" src="thumb-zhongsin.webp" width="320" height="200" alt="" loading="lazy" decoding="async">
+            <div class="work-item__foot">
+              <div>
+                <h3>Đạt Huy chương Vàng — Zhongsin VietNam 2026</h3>
+                <p>Bảng D, Piano Chuyên nghiệp.</p>
+              </div>
+            </div>
+          </article>
+          <article id="news-2" class="work-item work-item--news" data-anim="up">
+            <div class="work-item__meta"><span>Thg 10 / 2026</span><span></span></div>
+            <img class="work-item__img" src="thumb-giaykhen.webp" width="320" height="200" alt="" loading="lazy" decoding="async">
+            <div class="work-item__foot">
+              <div>
+                <h3>Được vinh danh giải thưởng Piano</h3>
+                <p>Vinh danh với thành tích giải lớn.</p>
+              </div>
+            </div>
+          </article>
+          <article id="news-3" class="work-item work-item--news" data-anim="up">
+            <div class="work-item__meta"><span>Thg 07 / 2026</span><span></span></div>
+            <img class="work-item__img" src="thumb-crescendo.webp" width="320" height="200" alt="" loading="lazy" decoding="async">
+            <div class="work-item__foot">
+              <div>
+                <h3>Giải Nhất — Crescendo 2026</h3>
+                <p>Bảng D Piano Ứng dụng Competition</p>
+              </div>
+            </div>
+          </article>
+          <article id="news-4" class="work-item work-item--news" data-anim="up">
+            <div class="work-item__meta"><span>Thg 04 / 2026</span><span></span></div>
+            <div class="work-item__foot">
+              <div>
+                <h3>Giải Vàng Bảng A — Melody No.2 Band</h3>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- HÌNH ẢNH -->
+    <section id="archive" class="chapter" data-chapter>
+      <div class="chapter__wrapper">
+        <aside class="chapter__info">
+          <div class="chapter__info--sticky">
+            <div class="chapter__info--box">
+              <div data-anim="lines">
+                <div data-content>
+                  <span class="chapter__tag">CHƯƠNG 02 — HÌNH ẢNH</span>
+                </div>
+              </div>
+              <p class="chapter__desc" data-anim="fade" data-delay="0.15">Khoảnh khắc trên sân khấu — những lần chạm phím đàn đáng nhớ nhất.</p>
+              <ul class="chapter__list" data-anim="fade" data-delay="0.25">
+                <li>• Crescendo 2026</li>
+                <li>• Zhongsin VietNam 2026</li>
+                <li>• Tiếng Mùa Xuân</li>
+                <li>• Piano · Dieannam</li>
+              </ul>
+            </div>
+          </div>
+        </aside>
+
+        <div class="chapter__content">
+          <div class="chapter__head">
+            <span class="chapter__sub">Chapter</span>
+            <div class="chapter__num">02</div>
+            <p class="chapter__tagline">Hình ảnh sân khấu</p>
+          </div>
+          <p class="archive-no">No.  01 – 09</p>
+          <div class="archive-cols">
+            <div class="archive-col archive-col--a">
+              <article class="archive-card" data-anim="up"><img class="archive-card__img" src="yamaha.webp" width="1600" height="1066" alt="Diệp Anh Nam biểu diễn trên đàn Yamaha" loading="lazy" decoding="async"><div class="archive-card__cap"><span>Crescendo2026</span><p>Solo Performance</p></div></article>
+              <article class="archive-card" data-anim="up"><img class="archive-card__img" src="picture1.webp" width="1920" height="734" alt="Diệp Anh Nam trình diễn trên sân khấu" loading="lazy" decoding="async"><div class="archive-card__cap"><span>Dieannam</span><p>Piano</p></div></article>
+              <article class="archive-card" data-anim="up"><img class="archive-card__img" src="dieannam_tuanmanh.webp" width="1600" height="1066" alt="Diệp Anh Nam (Dieannam) song tấu piano cùng nghệ sĩ Tuấn Mạnh" loading="lazy" decoding="async"><div class="archive-card__cap"><span>Song tấu · Hòa nhạc “Tiếng Mùa Xuân”</span><p>Cùng nghệ sĩ piano Tuấn Mạnh</p></div></article>
+            </div>
+            <div class="archive-col archive-col--b">
+              <article class="archive-card" data-anim="up"><img class="archive-card__img" src="cam-on-bg.webp" width="1920" height="1080" alt="Diệp Anh Nam biểu diễn piano trên sân khấu Crescendo 2026" loading="lazy" decoding="async"><div class="archive-card__cap"><span>Crescendo2026</span><p>Solo Performance</p></div></article>
+              <article class="archive-card" data-anim="up"><img class="archive-card__img" src="bechstein.webp" width="1200" height="1600" alt="Diệp Anh Nam biểu diễn trên đàn C. Bechstein" loading="lazy" decoding="async"><div class="archive-card__cap"><span>Zhongsin2026</span><p>Solo Performance</p></div></article>
+              <article class="archive-card" data-anim="up"><img class="archive-card__img" src="headerbg.webp"  alt="Diệp Anh Nam trước cây đàn piano" loading="lazy" decoding="async"><div class="archive-card__cap"><span>Dieannam</span><p>Piano Performance</p></div></article>
+            </div>
+            <div class="archive-col archive-col--c">
+              <article class="archive-card" data-anim="up"><img class="archive-card__img" src="thanh-tich-bg.webp" width="1920" height="1080" alt="Diệp Anh Nam tập trung biểu diễn trên đàn Yamaha" loading="lazy" decoding="async"><div class="archive-card__cap"><span>Crescendo2026</span><p>Solo Performance</p></div></article>
+              <article class="archive-card" data-anim="up"><img class="archive-card__img" src="dieannampiano.webp" width="1200" height="1600" alt="Diệp Anh Nam (Dieannam) biểu diễn Piano" loading="lazy" decoding="async"><div class="archive-card__cap"><span>Dieannam</span><p>Sân khấu là ngôn ngữ của tôi</p></div></article>
+              <article class="archive-card" data-anim="up"><img class="archive-card__img" src="bgpiano.webp" width="472" height="1024" alt="Diệp Anh Nam bên cây đàn piano" loading="lazy" decoding="async"><div class="archive-card__cap"><span>Dieannam</span><p>Piano Performance</p></div></article>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- THÀNH TÍCH -->
+    <section id="awards" class="chapter awards" data-chapter>
+      <div class="chapter__wrapper">
+        <aside class="chapter__info">
+          <div class="chapter__info--sticky">
+            <div class="chapter__info--box">
+              <div data-anim="lines">
+                <div data-content>
+                  <span class="chapter__tag">CHƯƠNG 03 — THÀNH TÍCH</span>
+                </div>
+              </div>
+              <p class="chapter__desc" data-anim="fade" data-delay="0.15">Kinh nghệm thi đấu, giải thưởng và các chương trình biểu diễn đã tham dự.</p>
+              <ul class="chapter__list" data-anim="fade" data-delay="0.25">
+                <li><a href="#award-1" class="js-anchor" data-underline="hover">• 01. Huy chương Vàng — Zhongsin VietNam 2026</a></li>
+                <li><a href="#award-2" class="js-anchor" data-underline="hover">• 02. Vinh danh giải thưởng Piano</a></li>
+                <li><a href="#award-3" class="js-anchor" data-underline="hover">• 03. Giải Nhất — Crescendo 2026</a></li>
+                <li><a href="#award-4" class="js-anchor" data-underline="hover">• 04. Giải Vàng Bảng A — Melody No.2 Band</a></li>
+                <li><a href="#award-6" class="js-anchor" data-underline="hover">• 05. Giải A — Tiếng Dương Cầm Đại Ngàn</a></li>
+                <li><a href="#award-8" class="js-anchor" data-underline="hover">• 06. Giải Ba — Van Hien Harmony</a></li>
+              </ul>
+            </div>
+          </div>
+        </aside>
+
+        <div class="chapter__content">
+      <div class="archive-header">
+        <div class="chapter__head"><span class="chapter__sub">Chapter</span><div class="chapter__num">03</div><p class="chapter__tagline">Thành tích nổi bật</p></div>
+        <h2 class="archive-title" data-anim="mask">
+          <span data-content>Kinh nghiệm &amp; Giải thưởng</span>
+        </h2>
+      </div>
+
+      <div class="timeline">
+        <article id="award-1" class="tl-entry" data-anim="up">
+          <span class="tl-date">Thg 10 / 2026</span>
+          <div class="tl-main">
+            <h3 class="tl-title">Cuộc thi Zhongsin VietNam 2026 <span class="tag-new">New</span></h3>
+            <div class="tl-body">Thi đấu Bảng D — Piano Chuyên nghiệp.</div>
+            <p class="award-row">Huy chương Vàng — Bảng D — Piano Chuyên nghiệp</p>
+          </div>
+        </article>
+        <article id="award-2" class="tl-entry" data-anim="up">
+          <span class="tl-date">Thg 10 / 2026</span>
+          <div class="tl-main">
+            <h3 class="tl-title">Vinh danh giải thưởng Piano <span class="tag-new">New</span></h3>
+            <div class="tl-body">Được vinh danh với thành tích giải lớn.</div>
+            <p class="award-row">Vinh danh — Thành tích giải lớn</p>
+          </div>
+        </article>
+        <article id="award-3" class="tl-entry" data-anim="up">
+          <span class="tl-date">Thg 07 / 2026</span>
+          <div class="tl-main">
+            <h3 class="tl-title">Crescendo 2026 <span class="tag-new">New</span></h3>
+            <div class="tl-body">Thi đấu Bảng D — Piano ứng dụng.</div>
+            <p class="award-row">Giải Nhất — Bảng D Competition — Piano ứng dụng</p>
+          </div>
+        </article>
+        <article id="award-4" class="tl-entry" data-anim="up">
+          <span class="tl-date">Thg 04 / 2026</span>
+          <div class="tl-main">
+            <h3 class="tl-title">Melody No.2 Band <span class="tag-new">New</span></h3>
+            <div class="tl-body">Thi đấu Bảng A.</div>
+            <p class="award-row">Giải Vàng — Bảng A</p>
+          </div>
+        </article>
+        <article id="award-5" class="tl-entry" data-anim="up">
+          <span class="tl-date">Thg 12 / 2025</span>
+          <div class="tl-main">
+            <h3 class="tl-title">Chương trình Vũ Điệu Piano</h3>
+            <div class="tl-body">Biểu diễn song tấu và nhận được đánh giá từ ban giám hiệu và khán giả.</div>
+            <p class="award-row">Tiết mục biểu diễn ấn tượng nhất chương trình</p>
+          </div>
+        </article>
+        <article id="award-6" class="tl-entry" data-anim="up">
+          <span class="tl-date">Thg 08 / 2025</span>
+          <div class="tl-main">
+            <h3 class="tl-title">Liên Hoan Piano Toàn Quốc “Tiếng Dương Cầm Đại Ngàn”</h3>
+            <div class="tl-body">Tham dự và thi đấu chuyên nghiệp tại vòng Chung Kết toàn quốc.</div>
+            <p class="award-row">Giải A — Bảng D — Hệ Chuyên nghiệp</p>
+          </div>
+        </article>
+        <article id="award-7" class="tl-entry" data-anim="up">
+          <span class="tl-date">Thg 07 / 2025</span>
+          <div class="tl-main">
+            <h3 class="tl-title">Vietnam’s Piano Got Talent 2025</h3>
+            <div class="tl-body">Tham dự và biểu diễn tại vòng Tranh tài trực tiếp tại Thành phố <strong>Nha Trang</strong>.</div>
+          </div>
+        </article>
+        <article id="award-8" class="tl-entry" data-anim="up">
+          <span class="tl-date">Thg 06 / 2024</span>
+          <div class="tl-main">
+            <h3 class="tl-title">Festival Piano Van Hien Harmony Toàn Quốc</h3>
+            <div class="tl-body">Thi đấu hệ Chuyên nghiệp Nhạc Nhẹ tại vòng Chung Kết.</div>
+            <p class="award-row">Giải Ba — Hệ Chuyên nghiệp Nhạc Nhẹ</p>
+          </div>
+        </article>
+        <article id="award-9" class="tl-entry" data-anim="up">
+          <span class="tl-date">Các chương trình khác đã tham dự</span>
+          <div class="tl-main">
+            <h3 class="tl-title">Biểu diễn tại các Sự kiện &amp; Chương trình</h3>
+            <div class="tl-body"><ul>
+              <li>Hòa nhạc <strong>“Tiếng Mùa Xuân”</strong> — song tấu cùng nghệ sĩ piano Tuấn Mạnh.</li>
+              <li><strong>“Harmony Corner N.01 Tiếng Thu”</strong> — biểu diễn độc tấu.</li>
+              <li>Sự kiện <strong>Chủ nhật đỏ VHU</strong>.</li>
+              <li>Hội thảo khoa học quốc gia — <strong>Bản sắc âm nhạc Việt trong kỷ nguyên AI</strong>.</li>
+            </ul></div>
+          </div>
+        </article>
+      </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- =======================================================================
+       FOOTER CHIA ĐÔI KIỂU ẤN PHẨM NHẬT (XANH ĐẬM ĐƠN SẮC / TRẮNG BĂNG ĐƠN SẮC)
+       ======================================================================= -->
+  <footer class="footer">
+    <div class="footer__left">
+      <div>
+        <div class="footer__brand">Diệp Anh Nam</div>
+        <p class="footer__note">Người biểu diễn Piano tự do hệ chuyên nghiệp · Freestyle · Arranger</p>
+      </div>
+
+      <div class="footer__links">
+        <ul>
+          <li><a href="#manifesto" class="js-anchor" data-underline="hover">Hồ sơ ↗</a></li>
+          <li><a href="#works" class="js-anchor" data-underline="hover">Tin tức ↗</a></li>
+          <li><a href="#archive" class="js-anchor" data-underline="hover">Hình ảnh ↗</a></li>
+          <li><a href="#awards" class="js-anchor" data-underline="hover">Thành tích ↗</a></li>
+        </ul>
+        <ul>
+          <li><button type="button" data-open-modal="contactModal" data-underline="hover">Gửi lời nhắn ↗</button></li>
+          <li><a href="https://www.instagram.com/diean.nam" target="_blank" rel="noopener" data-underline="hover">Instagram ↗</a></li>
+          <li><a href="https://www.facebook.com/dieannam" target="_blank" rel="noopener" data-underline="hover">Facebook ↗</a></li>
+        </ul>
+      </div>
+
+      <small>© 2026 Diệp Anh Nam. All rights reserved.</small>
     </div>
 
-    <!-- ═══ NAV ═══ -->
-    <nav id="mainNav">
-        <a class="nav-logo" href="#header-top"><img decoding="async" src="N.webp" alt="Logo Dieannam - Diệp Anh Nam"></a>
-        <ul class="nav-links">
-            <li><a href="#header-top">Home</a></li>
-            <li><a href="#about">Hồ sơ</a></li>
-            <li><a href="#news">Tin tức</a></li>
-            <li><a href="#gallery">Hình ảnh</a></li>
-            <li><a href="#thanh-tich" id="navAwards">Thành tích</a></li>
-        </ul>
-    </nav>
-
-    <!-- ══════════════════════════════════════════
-         TRANG CHÍNH: giới thiệu + tin tức + hình ảnh
-    ══════════════════════════════════════════ -->
-    <main class="view active" id="view-home">
-
-        <!-- HEADER BANNER -->
-        <div id="header-top" class="header-banner">
-            <div class="header-banner-img" id="headerBannerImg"></div>
-            <div class="header-banner-overlay"></div>
-            <div class="piano-keys" aria-hidden="true" id="pianoKeys"></div>
-
-            <div class="header-content">
-                <p class="hero-eyebrow">Freestyle · Arranger</p>
-                <h1 class="hero-name">
-                    <span class="name-line" id="nameLine1"></span>
-                    <span class="name-line gold" id="nameLine2"></span>
-                </h1>
-                <p class="hero-tagline">
-                    <strong>Pianist</strong> &nbsp;·&nbsp;
-                    Pop Rock Piano &nbsp;·&nbsp; TP. Hồ Chí Minh
-                </p>
-                <a href="#bgpiano-quote" class="hero-cta">
-                    <span>Khám phá</span>
-                    <i class="fa-solid fa-arrow-down"></i>
-                </a>
-                <div class="hero-social">
-                    <a href="https://www.instagram.com/diean.nam" target="_blank" rel="noopener" class="hero-social-btn insta">
-                        <i class="fab fa-instagram"></i><span>Instagram</span>
-                    </a>
-                    <a href="https://www.facebook.com/dieannam" target="_blank" rel="noopener" class="hero-social-btn fb">
-                        <i class="fab fa-facebook-f"></i><span>Facebook</span>
-                    </a>
-                </div>
-            </div>
-
-            <div class="scroll-indicator">
-                <span>Scroll</span>
-                <div class="scroll-indicator-line"></div>
-            </div>
+    <div class="footer__right">
+      <div class="footer__marquee" data-marquee data-speed="55">
+        <div class="footer__marquee--track">
+          <div>Freestyle · Arranger · Pop Rock Piano • </div>
+          <div aria-hidden="true">Freestyle · Arranger · Pop Rock Piano • </div>
         </div>
+      </div>
 
-        <!-- QUOTE BAND -->
-        <div id="bgpiano-quote" class="bgpiano-section">
-            <div class="bgpiano-overlay"></div>
-            <div class="bgpiano-content reveal">
-                <blockquote>
-                    "Âm nhạc không phải là sự gò bó — nó luôn có sự
-                    <em>sáng tạo</em>, thay đổi liên tục."
-                </blockquote>
-                <cite>— Diệp Anh Nam</cite>
-            </div>
-        </div>
+      <span class="logo-crop logo-crop--plain footer__stamp"><img src="Logo_N_Official_ver2.png" alt="Logo Dieannam - Diệp Anh Nam" decoding="async"></span>
 
-        <!-- STAGE FULL-WIDTH -->
-        <div class="stage-fullwidth">
-            <img class="stage-fullwidth-img" id="stagePic" src="crescendo2026.webp" width="1920" height="1280" alt="Crescendo 2026" decoding="async">
-            <div class="stage-fullwidth-overlay"></div>
-            <div class="stage-caption reveal">
-                <span class="stage-caption-tag">On Stage · Liên hoan Âm nhạc Quốc tế Crescendo 2026</span>
-                <h2>Trình diễn trên <em>sân khấu</em></h2>
-            </div>
-        </div>
+      <a href="#hero" class="footer__top js-anchor" data-underline="hover">Về đầu trang ↑</a>
+    </div>
+  </footer>
 
-        <!-- ABOUT -->
-        <section id="about" style="padding: 120px 0 100px; background: transparent;">
-            <div class="wrapper">
-                <div class="sec-head reveal">
-                    <div class="sec-deco">Profile</div>
-                    <span class="sec-num">01 — Giới thiệu</span>
-                    <h2 class="sec-title">Hồ sơ <em>cá nhân</em></h2>
-                    <div class="sec-rule"></div>
-                </div>
+  <!-- POPUP LIÊN HỆ -->
+  <dialog id="contactModal" class="modal">
+    <div class="modal__container">
+      <header class="modal__header">
+        <span>THÔNG TIN LIÊN HỆ</span>
+        <button type="button" class="modal__close" data-close-modal aria-label="Đóng">
+          <span class="wire"></span>
+          <span class="wire"></span>
+        </button>
+      </header>
+      <div class="modal__body">
+        <h2>Kết nối &amp; Hợp tác</h2>
+        <p>Email: <strong>dieannam177@gmail.com</strong></p>
+        <p>Điện thoại: <strong>09** *** *15</strong></p>
+        <p>Địa điểm: <strong>TP. Hồ Chí Minh, Việt Nam</strong></p>
+        <p>Cần thêm thông tin chi tiết xin liên hệ qua email.</p>
+      </div>
+    </div>
+  </dialog>
 
-                <div class="about-grid">
-                    <div class="profile-card reveal reveal-d1">
-                        <div class="avatar-wrap">
-                            <img decoding="async" src="avatar.png" alt="Chân dung Diệp Anh Nam (Dieannam)" class="avatar-img">
-                        </div>
-                        <p class="profile-name">Diệp Anh Nam</p>
-                        <p class="profile-role">Pianist tự do hệ chuyên nghiệp</p>
-                        <ul class="contact-list">
-                            <li><i class="fas fa-circle-info"></i> Cần thêm thông tin chi tiết xin liên hệ qua email</li>
-                            <li><i class="fas fa-phone"></i> 09** *** *15</li>
-                            <li><i class="fas fa-envelope"></i> dieannam177@gmail.com</li>
-                            <li><i class="fas fa-map-marker-alt"></i> TP. Hồ Chí Minh</li>
-                        </ul>
-                    </div>
-
-                    <div class="reveal reveal-d2">
-                        <blockquote class="quote-big">
-                            "Âm nhạc không phải là sự gò bó — nó luôn có sự <em>sáng tạo</em>, thay đổi liên tục."
-                        </blockquote>
-                        <p class="about-body">
-                            Diệp Anh Nam,
-                            sinh năm 2005,
-                            là một người biểu diễn Piano chuyên nghiệp
-                            và những hoạt động của anh ấy được gửi gắm tại đây.
-                        </p>
-                        <div class="about-tags">
-                            <span class="about-tag">Piano Ứng dụng</span>
-                            <span class="about-tag">Pop Rock Piano</span>
-                            <span class="about-tag">Freestyle</span>
-                            <span class="about-tag">Arranger</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <div class="divider"></div>
-
-        <!-- SPLIT PERFORMANCE -->
-        <div class="perf-split reveal">
-            <div class="perf-split-img">
-                <img decoding="async" src="dieannampiano.webp" width="1200" height="1600" loading="lazy" alt="Diệp Anh Nam (Dieannam) biểu diễn Piano">
-            </div>
-            <div class="perf-split-text">
-                <p class="perf-eyebrow">Chất riêng của Anh Nam</p>
-                <h2 class="perf-title">Sân khấu là<br><em>ngôn ngữ</em> của tôi</h2>
-                <p class="perf-body">
-                    Mỗi lần chạm phím đàn là một lần kể câu chuyện riêng —
-                    không theo khuôn khổ, luôn sáng tạo và bắt mắt.
-                </p>
-            </div>
-        </div>
-
-        <!-- TIN TỨC: nội dung nằm trong mảng NEWS ở phần script cuối trang -->
-        <section id="news" class="block-section" style="background: transparent;">
-            <div class="wrapper">
-                <div class="sec-head reveal">
-                    <div class="sec-deco">News</div>
-                    <span class="sec-num">02 — Tin tức</span>
-                    <h2 class="sec-title">Tin tức <em>mới nhất</em></h2>
-                    <div class="sec-rule"></div>
-                </div>
-                <div class="news-list" id="newsTimeline"></div>
-            </div>
-        </section>
-
-        <div class="divider"></div>
-
-        <!-- HÌNH ẢNH -->
-        <section id="gallery" class="block-section" style="background: transparent;">
-            <div class="wrapper">
-                <div class="sec-head reveal">
-                    <div class="sec-deco">Gallery</div>
-                    <span class="sec-num">03 — Hình ảnh</span>
-                    <h2 class="sec-title">Khoảnh khắc <em>trên sân khấu</em></h2>
-                    <div class="sec-rule"></div>
-                </div>
-                <div class="gallery-grid">
-                    <figure class="g-card reveal" style="--ar:1.5">
-                        <img decoding="async" src="yamaha.webp" width="1600" height="1066" alt="Diệp Anh Nam biểu diễn trên đàn Yamaha" loading="lazy">
-                        <figcaption class="g-cap"><span>Crescendo2026</span><p>Solo Performance</p></figcaption>
-                    </figure>
-                    <figure class="g-card reveal reveal-d1" style="--ar:1.7778">
-                        <img decoding="async" src="cam-on-bg.webp" width="1920" height="1080" alt="Diệp Anh Nam biểu diễn piano trên sân khấu Crescendo 2026" loading="lazy">
-                        <figcaption class="g-cap"><span>Crescendo2026</span><p>Solo Performance</p></figcaption>
-                    </figure>
-                    <figure class="g-card reveal reveal-d2" style="--ar:1.7778">
-                        <img decoding="async" src="thanh-tich-bg.webp" width="1920" height="1080" alt="Diệp Anh Nam tập trung biểu diễn trên đàn Yamaha" loading="lazy">
-                        <figcaption class="g-cap"><span>Crescendo2026</span><p>Solo Performance</p></figcaption>
-                    </figure>
-                    <figure class="g-card reveal reveal-d1" style="--ar:0.75">
-                        <img decoding="async" src="bechstein.webp" width="1200" height="1600" alt="Diệp Anh Nam biểu diễn trên đàn C. Bechstein" loading="lazy">
-                        <figcaption class="g-cap"><span>Zhongsin2026</span><p>Solo Performance</p></figcaption>
-                    </figure>
-                    <figure class="g-card reveal reveal-d2" style="--ar:2.6158">
-                        <img decoding="async" src="picture1.webp" width="1920" height="734" alt="Diệp Anh Nam trình diễn trên sân khấu" loading="lazy">
-                        <figcaption class="g-cap"><span>Dieannam</span><p>Piano</p></figcaption>
-                    </figure>
-                    <figure class="g-card reveal reveal-d1" style="--ar:1.5">
-                        <img decoding="async" src="dieannam_tuanmanh.webp" width="1600" height="1066" loading="lazy" alt="Diệp Anh Nam (Dieannam) song tấu piano cùng nghệ sĩ Pianist Tuấn Mạnh">
-                        <figcaption class="g-cap"><span>Song tấu · Hòa nhạc "Tiếng Mùa Xuân"</span><p>Cùng nghệ sĩ piano Tuấn Mạnh</p></figcaption>
-                    </figure>
-                    <figure class="g-card reveal reveal-d1" style="--ar:0.75">
-                        <img decoding="async" src="dieannampiano.webp" width="1200" height="1600" alt="Diệp Anh Nam (Dieannam) biểu diễn Piano" loading="lazy">
-                        <figcaption class="g-cap"><span>Dieannam</span><p>Sân khấu là ngôn ngữ của tôi</p></figcaption>
-                    </figure>
-                    <figure class="g-card reveal reveal-d2" style="--ar:1.7778">
-                        <img decoding="async" src="headerbg.webp" alt="Diệp Anh Nam trước cây đàn piano" loading="lazy">
-                        <figcaption class="g-cap"><span>Dieannam</span><p>Piano Performance</p></figcaption>
-                    </figure>
-                    <figure class="g-card reveal reveal-d1" style="--ar:0.4609">
-                        <img decoding="async" src="bgpiano.webp" width="472" height="1024" alt="Diệp Anh Nam bên cây đàn piano" loading="lazy">
-                        <figcaption class="g-cap"><span>Dieannam</span><p>Piano Performance</p></figcaption>
-                    </figure>
-                </div>
-
-            </div>
-        </section>
-    </main>
-
-    <!-- ══════════════════════════════════════════
-         TRANG THÀNH TÍCH: chỉ hiện khi bấm "Thành tích"
-    ══════════════════════════════════════════ -->
-    <main class="view" id="view-awards">
-        <section class="page-hero" style="background: transparent;">
-            <div class="wrapper">
-                <div class="sec-head reveal">
-                    <div class="sec-deco">Awards</div>
-                    <span class="sec-num">Thành tích</span>
-                    <h2 class="sec-title">Kinh nghiệm <em>& Giải thưởng</em></h2>
-                    <div class="sec-rule"></div>
-                    <a href="#header-top" class="back-link"><i class="fa-solid fa-arrow-left"></i> Về trang chủ</a>
-                </div>
-            </div>
-        </section>
-
-        <section id="experience" class="block-section" style="padding: 40px 0 120px; background: transparent;">
-            <div class="wrapper">
-                <div class="timeline">
-                    <div class="tl-entry">
-                        <div class="tl-dot"></div>
-                        <span class="tl-date filled">Thg 10 / 2026</span>
-                        <h3 class="tl-title">Cuộc thi Zhongsin VietNam 2026 <span class="tag-new">New</span></h3>
-                        <div class="tl-body">
-                            Thi đấu Bảng D — Piano Chuyên nghiệp.
-                            <div class="award-row"><i class="fas fa-medal"></i> Huy chương Vàng — Bảng D — Piano Chuyên nghiệp</div>
-                        </div>
-                    </div>
-                    <div class="tl-entry">
-                        <div class="tl-dot"></div>
-                        <span class="tl-date filled">Thg 10 / 2026</span>
-                        <h3 class="tl-title">Vinh danh giải thưởng Piano <span class="tag-new">New</span></h3>
-                        <div class="tl-body">
-                            Được vinh danh với thành tích giải lớn.
-                            <div class="award-row"><i class="fas fa-award"></i> Vinh danh — Thành tích giải lớn</div>
-                        </div>
-                    </div>
-                    <div class="tl-entry">
-                        <div class="tl-dot"></div>
-                        <span class="tl-date filled">Thg 07 / 2026</span>
-                        <h3 class="tl-title">Crescendo 2026 <span class="tag-new">New</span></h3>
-                        <div class="tl-body">
-                            Thi đấu Bảng D — Piano ứng dụng.
-                            <div class="award-row"><i class="fas fa-trophy"></i> Giải Nhất — Bảng D Competition — Piano ứng dụng</div>
-                        </div>
-                    </div>
-                    <div class="tl-entry">
-                        <div class="tl-dot"></div>
-                        <span class="tl-date filled">Thg 04 / 2026</span>
-                        <h3 class="tl-title">Melody No.2 Band <span class="tag-new">New</span></h3>
-                        <div class="tl-body">
-                            Thi đấu Bảng A.
-                            <div class="award-row"><i class="fas fa-medal"></i> Giải Vàng — Bảng A</div>
-                        </div>
-                    </div>
-                    <div class="tl-entry">
-                        <div class="tl-dot"></div>
-                        <span class="tl-date">Thg 12 / 2025</span>
-                        <h3 class="tl-title">Chương trình Vũ Điệu Piano</h3>
-                        <div class="tl-body">
-                            Biểu diễn song tấu và nhận được đánh giá từ ban giám hiệu và khán giả.
-                            <div class="award-row"><i class="fas fa-star"></i> Tiết mục biểu diễn ấn tượng nhất chương trình</div>
-                        </div>
-                    </div>
-                    <div class="tl-entry">
-                        <div class="tl-dot"></div>
-                        <span class="tl-date">Thg 08 / 2025</span>
-                        <h3 class="tl-title">Liên Hoan Piano Toàn Quốc<br>"Tiếng Dương Cầm Đại Ngàn"</h3>
-                        <div class="tl-body">
-                            Tham dự và thi đấu chuyên nghiệp tại vòng Chung Kết toàn quốc.
-                            <div class="award-row"><i class="fas fa-trophy"></i> Giải A — Bảng D — Hệ Chuyên nghiệp</div>
-                        </div>
-                    </div>
-                    <div class="tl-entry">
-                        <div class="tl-dot"></div>
-                        <span class="tl-date">Thg 07 / 2025</span>
-                        <h3 class="tl-title">Vietnam's Piano Got Talent 2025</h3>
-                        <div class="tl-body">
-                            Tham dự và biểu diễn tại vòng Tranh tài trực tiếp tại Thành phố <strong>Nha Trang</strong>.
-                        </div>
-                    </div>
-                    <div class="tl-entry">
-                        <div class="tl-dot"></div>
-                        <span class="tl-date">Thg 06 / 2024</span>
-                        <h3 class="tl-title">Festival Piano Van Hien Harmony Toàn Quốc</h3>
-                        <div class="tl-body">
-                            Thi đấu hệ Chuyên nghiệp Nhạc Nhẹ tại vòng Chung Kết.
-                            <div class="award-row"><i class="fas fa-medal"></i> Giải Ba — Hệ Chuyên nghiệp Nhạc Nhẹ</div>
-                        </div>
-                    </div>
-                    <div class="tl-entry">
-                        <div class="tl-dot"></div>
-                        <span class="tl-date">Các chương trình khác đã tham dự</span>
-                        <h3 class="tl-title">Biểu diễn tại các Sự kiện & Chương trình</h3>
-                        <div class="tl-body">
-                            <ul>
-                                <li>Hòa nhạc <strong>"Tiếng Mùa Xuân"</strong> — song tấu cùng nghệ sĩ piano Tuấn Mạnh.</li>
-                                <li><strong>"Harmony Corner N.01 Tiếng Thu"</strong> — biểu diễn độc tấu.</li>
-                                <li>Sự kiện <strong>Chủ nhật đỏ VHU</strong>.</li>
-                                <li>Hội thảo khoa học quốc gia — <strong>Bản sắc âm nhạc Việt trong kỷ nguyên AI</strong>.</li>
-                            </ul>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
-    </main>
-
-
-    <!-- FOOTER -->
-    <footer>
-        <div class="footer-staff" aria-hidden="true">
-            <span></span><span></span><span></span>
-        </div>
-        <p>© 2026 Diệp Anh Nam. All rights reserved.</p>
-        <div class="footer-logo"><img decoding="async" src="N.webp" alt="Logo Dieannam - Diệp Anh Nam"></div>
-    </footer>
-
-    <script>
-    /* ════════════════════════════════════════════════
-       TIN TỨC — muốn đăng tin mới, thêm một dòng vào ĐẦU mảng này
-       date : ngày đăng (vd '2026.11.09' hoặc 'Thg 11 / 2026')
-       title: tiêu đề        text: nội dung ngắn
-       img  : tên file ảnh ('' nếu không có ảnh)
-       link : đường dẫn bài viết ('' nếu không có)
-       isNew: true để hiện nhãn NEW
-       ════════════════════════════════════════════════ */
-    const NEWS = [
-        { date:'Thg 10 / 2026', title:'Đạt Huy chương Vàng — Zhongsin VietNam 2026', text:'Bảng D, Piano Chuyên nghiệp.', img:'thumb-zhongsin.webp', link:'', isNew:true },
-        { date:'Thg 10 / 2026', title:'Được vinh danh giải thưởng Piano', text:'Vinh danh với thành tích giải lớn.', img:'thumb-giaykhen.webp', link:'', isNew:false },
-        { date:'Thg 07 / 2026', title:'Giải Nhất - Crescendo 2026', text:' Bảng D Piano Ứng dụng Competition ', img:'thumb-crescendo.webp', link:'', isNew:false },
-        { date:'Thg 04 / 2026', title:'Giải Vàng Bảng A — Melody No.2 Band', text:'', img:'', link:'', isNew:false }
-    ];
-
-    // Hiển thị tin tức theo kiểu dòng thời gian
-    const newsTimeline = document.getElementById('newsTimeline');
-    NEWS.forEach(n => {
-        const m = n.date.match(/(\d+)\s*\/\s*(\d+)/);
-        const d = m ? m[2] + '.' + m[1].padStart(2, '0') : n.date;
-        const row = document.createElement(n.link ? 'a' : 'div');
-        row.className = 'news-row';
-        if (n.link) { row.href = n.link; row.target = '_blank'; row.rel = 'noopener'; }
-        row.innerHTML =
-            '<div class="news-thumb">' + (n.img ? '<img src="' + n.img + '" width="320" height="200" alt="" loading="lazy" decoding="async">' : '<i class="fa-regular fa-newspaper"></i>') + '</div>' +
-            '<span class="news-date">' + d + '</span>' +
-            '<div class="news-main"><h3 class="news-title">' + n.title + (n.isNew ? ' <span class="tag-new">New</span>' : '') + '</h3>' +
-            (n.text ? '<p class="news-text">' + n.text + '</p>' : '') + '</div>';
-        newsTimeline.appendChild(row);
-    });
-
-    // NAV scroll
-    const nav = document.getElementById('mainNav');
-    window.addEventListener('scroll', () => {
-        nav.classList.toggle('scrolled', window.scrollY > 60);
-    }, { passive: true });
-
-    // CHUYỂN TRANG: #thanh-tich = trang thành tích, còn lại = trang chính
-    const viewHome = document.getElementById('view-home');
-    const viewAwards = document.getElementById('view-awards');
-    const navAwards = document.getElementById('navAwards');
-    function route() {
-        const hash = location.hash;
-        const wasAwards = viewAwards.classList.contains('active');
-        if (hash === '#thanh-tich') {
-            viewHome.classList.remove('active');
-            viewAwards.classList.add('active');
-            navAwards.classList.add('current');
-            window.scrollTo(0, 0);
-        } else {
-            viewAwards.classList.remove('active');
-            viewHome.classList.add('active');
-            navAwards.classList.remove('current');
-            const target = (hash && hash !== '#header-top') ? document.querySelector(hash) : null;
-            if (target) {
-                setTimeout(() => target.scrollIntoView({ behavior: wasAwards ? 'auto' : 'smooth' }), 30);
-            } else if (wasAwards || hash === '#header-top') {
-                window.scrollTo(0, 0);
-            }
-        }
-        observeAll();
-        updateBgPiano();
-        scrollFx();
-    }
-    window.addEventListener('hashchange', route);
-
-    // PIANO KEYS
-    const keysEl = document.getElementById('pianoKeys');
-    const pat = [0,1,0,1,0,0,1,0,1,0,1,0];
-    for (let i = 0; i < 100; i++) {
-        const d = document.createElement('div');
-        d.className = pat[i % 12] === 1 ? 'key-b' : 'key-w';
-        d.style.animationDelay = (i * 0.07) + 's';
-        keysEl.appendChild(d);
-    }
-
-    // LETTER-BY-LETTER
-    function buildLetters(id, text, baseDelay) {
-        const el = document.getElementById(id);
-        [...text].forEach((ch, i) => {
-            const sp = document.createElement('span');
-            sp.className = 'letter';
-            sp.textContent = ch === ' ' ? '\u00A0' : ch;
-            sp.style.animationDelay = `${baseDelay + i * 0.075}s`;
-            el.appendChild(sp);
-        });
-    }
-    const l1 = 'Diệp Anh';
-    buildLetters('nameLine1', l1, 0.7);
-    buildLetters('nameLine2', 'Nam', 0.7 + l1.length * 0.075 + 0.12);
-
-    // BGPIANO scroll: ảnh chạy từ trên xuống dưới theo trang
-    const bgPianoEl = document.getElementById('bg-piano-layer');
-    const bgImg = bgPianoEl.querySelector('img');
-    let bgTravel = 0;
-    function measureBg() { bgTravel = Math.max(0, bgPianoEl.offsetHeight - window.innerHeight); }
-    bgImg.addEventListener('load', () => { measureBg(); updateBgPiano(); });
-    if ('ResizeObserver' in window) new ResizeObserver(() => { measureBg(); updateBgPiano(); }).observe(bgPianoEl);
-    window.addEventListener('resize', () => { measureBg(); updateBgPiano(); });
-    function updateBgPiano() {
-        const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
-        const p = maxScroll > 0 ? Math.min(1, window.scrollY / maxScroll) : 0;
-        bgPianoEl.style.transform = `translate3d(0,${-p * bgTravel}px,0)`;
-    }
-    measureBg();
-
-    // PARALLAX
-    const headerBannerImg = document.getElementById('headerBannerImg');
-    const stagePic = document.getElementById('stagePic');
-    function doParallax() {
-        if (!viewHome.classList.contains('active')) return;
-        const sy = window.scrollY;
-        headerBannerImg.style.transform = `translateY(${sy * 0.3}px)`;
-        const stEl = stagePic.parentElement;
-        const sr = stEl.getBoundingClientRect();
-        if (sr.bottom > 0 && sr.top < window.innerHeight) {
-            const prog = (window.innerHeight - sr.top) / (window.innerHeight + sr.height);
-            stagePic.style.transform = `translateY(${(prog - 0.5) * 60}px)`;
-        }
-    }
-
-    // GALLERY: tự lấy tỉ lệ thật của từng ảnh để không bị cắt xén hay nhảy bố cục
-    document.querySelectorAll('.g-card img').forEach(im => {
-        const fit = () => { if (im.naturalWidth && im.naturalHeight) im.closest('.g-card').style.setProperty('--ar', (im.naturalWidth / im.naturalHeight).toFixed(4)); };
-        im.complete ? fit() : im.addEventListener('load', fit, { once: true });
-    });
-    // GALLERY: chỉ xem, không phóng to, không tải/kéo ảnh
-    document.querySelectorAll('.g-card').forEach(c => {
-        c.addEventListener('contextmenu', e => e.preventDefault());
-        c.addEventListener('dragstart', e => e.preventDefault());
-    });
-
-    // INTERSECTION OBSERVER (hiện dần khi cuộn tới)
-    const io = new IntersectionObserver(entries => {
-        entries.forEach(e => e.target.classList.toggle('visible', e.isIntersecting));
-    }, { threshold: 0.08 });
-    function observeAll() {
-        document.querySelectorAll('.view.active .reveal, .view.active .tl-entry')
-            .forEach(el => io.observe(el));
-    }
-
-    /* ════════════ TRÌNH CHIẾU KHÁM PHÁ (bấm "Khám phá") ════════════
-       Dữ liệu lấy trực tiếp từ trang: mảng NEWS, các .g-card, các .tl-entry...
-       nên khi bạn thêm tin / ảnh / thành tích, trình chiếu tự cập nhật. */
-    (function () {
-        const $ = (s, r = document) => r.querySelector(s);
-        const $$ = (s, r = document) => [...r.querySelectorAll(s)];
-        const T = (s, r) => { const e = $(s, r); return e ? e.textContent.replace(/\s+/g, ' ').trim() : ''; };
-        const year = s => (s.match(/\d{4}/) || [''])[0];
-        const NB = '<span class="tag-new">New</span>';
-        const cta = $('.hero-cta');
-        if (!cta) return;
-
-        function build() {
-            const S = [], A = (k, o) => S.push({ k, ...o });
-            A('cover', { ch: 'Mở đầu', bg: 'headerbg.webp', ey: T('.hero-eyebrow'), t: 'Diệp Anh<br><span class="g">Nam</span>', p: T('.hero-tagline') });
-            A('quote', { ch: 'Giới thiệu', bg: 'bgpiano.webp', blur: 1, t: T('#bgpiano-quote blockquote').replace(/["“”]/g, ''), p: T('#bgpiano-quote cite'), dur: 8000 });
-            A('split', { ch: 'Giới thiệu', img: 'avatar.png', bg: 'avatar.png', blur: 1, ey: T('.profile-role'), t: T('.profile-name'), p: T('.about-body'),
-                x: '<div class="r tg">' + $$('.about-tag').map(e => '<span>' + e.textContent + '</span>').join('') + '</div>', dur: 8000 });
-            A('photo', { ch: 'Giới thiệu', bg: 'crescendo2026.webp', ey: T('.stage-caption-tag'), t: $('.stage-caption h2').innerHTML });
-            A('split', { ch: 'Giới thiệu', img: 'dieannampiano.webp', bg: 'dieannampiano.webp', blur: 1, ey: T('.perf-eyebrow'), t: $('.perf-title').innerHTML, p: T('.perf-body') });
-
-            $$('.g-card').forEach(c => {
-                const src = $('img', c).getAttribute('src');
-                A('split', { ch: 'Hình ảnh', img: src, bg: src, blur: 1, ey: T('.g-cap span', c), t: T('.g-cap p', c) });
-            });
-
-            // Thành tích: gộp toàn bộ vào MỘT trang duy nhất
-            const esc = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;');
-            const rows = $$('#experience .tl-entry').map(e => {
-                const dt = T('.tl-date', e), tt = $('.tl-title', e).cloneNode(true), nw = $('.tag-new', tt);
-                if (nw) nw.remove();
-                $$('br', tt).forEach(x => x.replaceWith(' '));
-                const body = $('.tl-body', e), row = $('.award-row', body), ul = $('ul', body);
-                let ic = 'fas fa-music', a;
-                if (ul) a = $$('li strong', ul).map(x => x.textContent.replace(/["“”]/g, '')).join(' · ');
-                else if (row) { ic = $('i', row).className; a = row.textContent.replace(/\s+/g, ' ').trim(); }
-                else a = body.textContent.replace(/\s+/g, ' ').trim();
-                return '<div class="r ar"><span class="ad">' + esc(dt) + (nw ? ' ' + NB : '') + '</span><span class="at">' + esc(tt.textContent.replace(/\s+/g, ' ').trim()) +
-                       '</span><span class="aa"><i class="' + ic + '"></i>' + esc(a) + '</span></div>';
-            }).join('');
-            A('awards', { ch: 'Thành tích', bg: 'thanh-tich-bg.webp', blur: 1, ey: 'Thành tích', t: $('#view-awards .sec-title').innerHTML, rows, dur: 15000 });
-
-            A('end', { ch: 'Liên hệ', bg: 'cam-on-bg.webp', ey: 'Liên hệ', t: 'Cảm ơn bạn đã theo dõi',
-                li: $$('.contact-list li').slice(1).map(li => '<li class="r">' + li.innerHTML + '</li>').join(''),
-                btn: $$('.hero-social-btn').map(a => '<a class="r bn" href="' + a.href + '" target="_blank" rel="noopener">' + a.innerHTML + '</a>').join('') +
-                     '<button class="r bn" data-a="re" type="button"><i class="fa-solid fa-rotate-left"></i> Xem lại</button>' +
-                     '<button class="r bn" data-a="x" type="button">Về trang chủ</button>' });
-            return S;
-        }
-
-        const r = (c, t) => '<div class="r ' + c + '">' + t + '</div>';
-        function html(s) {
-            const bg = s.bg ? '<div class="bg' + (s.blur ? ' bl' : '') + '" style="background-image:url(\'' + s.bg + '\')"></div>' : '';
-            let b = '';
-            switch (s.k) {
-                case 'cover': b = '<div class="in ct">' + r('ey', s.ey) + '<h2 class="r nm">' + s.t + '</h2>' + r('p', s.p) + '</div>'; break;
-                case 'quote': b = '<div class="in ct q">' + r('qm', '“') + '<blockquote>' + s.t.split(' ').map(w => '<span class="r">' + w + '</span>').join(' ') + '</blockquote>' + r('ey', s.p).replace('class="r ey"', 'class="r ey" style="margin-top:2rem"') + '</div>'; break;
-                case 'photo': b = '<div class="in bt">' + r('ey', s.ey) + '<h2 class="r h">' + s.t + '</h2>' + (s.p ? r('p', s.p) : '') + '</div>'; break;
-                case 'split': b = '<div class="in sp"><div>' + r('ey', s.ey) + '<h2 class="r h">' + s.t + '</h2>' + (s.p ? r('p', s.p) : '') + (s.x || '') + '</div><div class="fw"><div class="fr"><img src="' + s.img + '" alt="" decoding="async"></div></div></div>'; break;
-                case 'award': b = '<div class="in aw">' + r('ic', '<i class="' + s.ic + '"></i>') + r('ey', s.ey) + '<h2 class="r h">' + s.t + '</h2>' + (s.a ? '<div class="r ln"></div>' + r('al', s.a) : '') + (s.p ? r('p', s.p) : '') + '</div><div class="gh">' + s.y + '</div>'; break;
-                case 'awards': b = '<div class="in aw2"><div>' + r('ey', s.ey) + '<h2 class="r h">' + s.t + '</h2></div><div class="al2">' + s.rows + '</div></div>'; break;
-                case 'list': b = '<div class="in sp"><div>' + r('ey', s.ey) + '<h2 class="r h">' + s.t + '</h2></div><ul class="ls">' + s.items.map(t => '<li class="r">' + t + '</li>').join('') + '</ul></div>'; break;
-                case 'end': b = '<div class="in ct">' + r('ey', s.ey) + '<h2 class="r h">' + s.t + '</h2><ul class="cl">' + s.li + '</ul><div class="row">' + s.btn + '</div></div>'; break;
-            }
-            return bg + b;
-        }
-
-        const show = document.createElement('div');
-        show.id = 'show';
-        show.setAttribute('role', 'dialog'); show.setAttribute('aria-modal', 'true'); show.setAttribute('aria-label', 'Trình chiếu Diệp Anh Nam');
-        const dots = Array.from({ length: 26 }, (_, k) => '<i style="left:' + ((k * 37 + 11) % 100) + '%;--s:' + (2 + k % 4) + 'px;--t:' + (9 + (k * 7) % 9) + 's;--w:-' + (k * 1.3) + 's"></i>').join('');
-        show.innerHTML = '<div class="stage"></div><div class="pt">' + dots + '</div><div class="beam"></div><div class="fx"></div><div class="wipe"></div><div class="lb t"></div><div class="lb b"></div>' +
-            '<div class="hud top"><div class="meta"><span class="chap"></span></div><div class="acts">' +
-            '<button class="cb" data-a="pp" type="button"><i class="fa-solid fa-pause"></i></button>' +
-            '<button class="cb" data-a="x" type="button" aria-label="Đóng trình chiếu"><i class="fa-solid fa-xmark"></i></button></div></div><button class="nv pv dis" data-a="pv" type="button" aria-label="Cảnh trước"><i class="fa-solid fa-chevron-left"></i></button><button class="nv nx" data-a="nx" type="button" aria-label="Cảnh kế tiếp"><i class="fa-solid fa-chevron-right"></i></button><div class="bar"><i></i></div>';
-        document.body.appendChild(show);
-        const stage = $('.stage', show), chap = $('.chap', show), fx = $('.fx', show), wipe = $('.wipe', show), pp = $('[data-a=pp]', show), barI = $('.bar i', show), bPv = $('.nv.pv', show), bNx = $('.nv.nx', show);
-
-        let S = [], els = [], dur = [], i = -1, busy = false, el = 0, chapNow = '';
-        const isOpen = () => show.classList.contains('open');
-
-        function wrapW(root) {
-            let k = 0;
-            (function w(n) {
-                [...n.childNodes].forEach(c => {
-                    if (c.nodeType === 3) {
-                        const f = document.createDocumentFragment();
-                        c.textContent.split(/(\s+)/).forEach(p => {
-                            if (!p) return;
-                            if (/^\s+$/.test(p)) { f.appendChild(document.createTextNode(' ')); return; }
-                            const m = document.createElement('span'), t = document.createElement('span');
-                            m.className = 'wm'; t.className = 'wi'; t.style.setProperty('--w', k++); t.textContent = p;
-                            m.appendChild(t); f.appendChild(m);
-                        });
-                        n.replaceChild(f, c);
-                    } else if (c.nodeType === 1 && c.tagName !== 'BR') w(c);
-                });
-            })(root);
-        }
-
-        const wait = ms => new Promise(r => setTimeout(r, ms));
-        const pre = [];
-        // Nạp + giải mã sẵn ảnh của cảnh kế tiếp để lúc chuyển cảnh không bị khựng
-        function warm(n) {
-            if (n < 0 || n >= S.length) return Promise.resolve();
-            if (!pre[n]) pre[n] = Promise.all([S[n].img, S[n].bg].filter((u, k, a) => u && a.indexOf(u) === k).map(u => {
-                const im = new Image(); im.src = u;
-                return im.decode ? im.decode().catch(() => {}) : Promise.resolve();
-            }));
-            return pre[n];
-        }
-
-        function make() {
-            S = build(); stage.innerHTML = ''; dur = []; pre.length = 0;
-            els = S.map((s, n) => {
-                const e = document.createElement('section');
-                e.className = 'sl k-' + s.k + (s.bg ? '' : ' nb'); e.innerHTML = html(s);
-                $$('.r', e).forEach((x, j) => x.style.setProperty('--d', j));
-                $$('.h,.nm', e).forEach(wrapW);
-                $$('.tg span', e).forEach((x, j) => x.style.setProperty('--tn', j));
-                const v = n % 3;
-                e.style.setProperty('--ix', ['0px', '-70px', '70px'][v]);
-                e.style.setProperty('--iy', ['44px', '0px', '0px'][v]);
-                e.style.setProperty('--ex', ['0px', '70px', '-70px'][v]);
-                e.style.setProperty('--kx', ['-3%', '3%', '-1.5%'][v]);
-                e.style.setProperty('--ky', ['-1.5%', '-2%', '2%'][v]);
-                e.style.setProperty('--cp', ['inset(0 0 100% 0)', 'inset(0 100% 0 0)', 'inset(100% 0 0 0)'][v]);
-                dur[n] = s.dur || Math.min(10000, 5800 + e.textContent.length * 14);
-                stage.appendChild(e);
-                return e;
-            });
-            warm(0); warm(1);
-        }
-
-        // Chuyển cảnh: cảnh cũ giữ nguyên trạng thái, nội dung bay lên + mờ dần, tia sáng quét ngang,
-        // sau ~0.45s cảnh mới mờ dần vào chồng lên và từng phần tử trượt vào lần lượt.
-        let gen = 0;
-        function go(n) {
-            if (busy || n < 0 || n >= els.length || n === i) return;
-            const cur = els[i], nx = els[n], my = ++gen;
-            const from = i; busy = true; el = 0; i = n;
-            bPv.classList.toggle('dis', n === 0); bNx.classList.toggle('dis', n === els.length - 1);
-            warm(n); warm(n + 1); warm(n + 2);
-            if (cur) {
-                cur.classList.add('out');
-                clearTimeout(cur._t);
-                cur._t = setTimeout(() => cur.classList.remove('on', 'out'), 2100);
-                const a = n > from ? 1 : 0, E = 'cubic-bezier(.77,0,.18,1)', sk = ' skewX(-14deg)';
-                wipe.animate([
-                    { opacity: 0, transform: 'translate3d(' + (a ? '-60vw' : '110vw') + ',0,0)' + sk },
-                    { opacity: 1, offset: .2 }, { opacity: 1, offset: .8 },
-                    { opacity: 0, transform: 'translate3d(' + (a ? '110vw' : '-60vw') + ',0,0)' + sk }
-                ], { duration: 1500, easing: E });
-                fx.animate([{ opacity: 0 }, { opacity: .4, offset: .35 }, { opacity: 0 }], { duration: 1500, easing: 'ease-in-out' });
-            }
-            Promise.all([wait(cur ? 450 : 0), Promise.race([warm(n), wait(1500)])]).then(() => {
-                if (my !== gen || !isOpen()) return;
-                clearTimeout(nx._t);
-                nx.classList.remove('on', 'out'); void nx.offsetWidth; nx.classList.add('on');
-                barI.style.animation = 'none'; void barI.offsetWidth;
-                barI.style.animation = 'fw ' + dur[n] + 'ms linear forwards';
-            });
-            setTimeout(() => { if (my === gen) busy = false; }, 900);
-            if (S[n].ch !== chapNow) {
-                chapNow = S[n].ch; chap.textContent = chapNow;
-                chap.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 700, easing: 'ease-out' });
-            }
-        }
-        // tự chạy: hết thời lượng cảnh thì sang cảnh kế (dừng khi tạm dừng)
-        let last = performance.now();
-        setInterval(() => {
-            const now = performance.now(), dt = Math.min(now - last, 250); last = now;
-            if (!isOpen() || busy || i < 0 || show.classList.contains('paused')) return;
-            el += dt;
-            if (el >= dur[i] && i < els.length - 1) go(i + 1);
-        }, 100);
-
-        function setPP() {
-            const p = show.classList.contains('paused');
-            pp.innerHTML = '<i class="fa-solid ' + (p ? 'fa-play' : 'fa-pause') + '"></i>';
-            pp.setAttribute('aria-label', p ? 'Tiếp tục trình chiếu' : 'Tạm dừng trình chiếu');
-        }
-        const toggle = () => { show.classList.toggle('paused'); setPP(); };
-        const lock = on => {
-            document.documentElement.style.overflow = on ? 'hidden' : '';
-            ['mainNav', 'view-home', 'view-awards'].forEach(id => { const e = document.getElementById(id); if (e) e.inert = on; });
-        };
-
-        function open(ev) {
-            ev.preventDefault();
-            const b = cta.getBoundingClientRect();
-            show.style.setProperty('--ox', (b.left + b.width / 2) + 'px');
-            show.style.setProperty('--oy', (b.top + b.height / 2) + 'px');
-            make(); i = -1; busy = false; chapNow = ''; bPv.classList.add('dis'); bNx.classList.remove('dis'); barI.style.animation = 'none';
-            show.classList.remove('paused'); setPP();
-            lock(true); show.classList.add('open');
-            $('[data-a=x]', show).focus({ preventScroll: true });
-            setTimeout(() => { if (isOpen()) go(0); }, 900);
-        }
-        function close() {
-            if (!isOpen()) return;
-            show.classList.remove('open'); gen++; lock(false);
-            cta.focus({ preventScroll: true });
-            setTimeout(() => { if (!isOpen()) { stage.innerHTML = ''; els = []; i = -1; barI.style.animation = 'none'; } }, 1300);
-        }
-
-        cta.addEventListener('click', open);
-        show.addEventListener('click', e => {
-            const b = e.target.closest('[data-a]'); if (!b) return;
-            const a = b.dataset.a;
-            if (a === 'x') close(); else if (a === 'pp') toggle(); else if (a === 'pv') go(i - 1); else if (a === 'nx') go(i + 1); else if (a === 're') go(0);
-        });
-        // vuốt trái/phải trên màn hình cảm ứng
-        let tx = 0, ty = 0;
-        show.addEventListener('touchstart', e => { tx = e.touches[0].clientX; ty = e.touches[0].clientY; }, { passive: true });
-        show.addEventListener('touchend', e => {
-            if (!isOpen() || e.target.closest('a,button')) return;
-            const dx = e.changedTouches[0].clientX - tx, dy = e.changedTouches[0].clientY - ty;
-            if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.5) go(dx < 0 ? i + 1 : i - 1);
-        }, { passive: true });
-        document.addEventListener('keydown', e => {
-            if (!isOpen()) return;
-            const k = e.key;
-            if (k === 'Escape') close();
-            else if (k === 'ArrowRight' || k === 'PageDown') go(i + 1);
-            else if (k === 'ArrowLeft' || k === 'PageUp') go(i - 1);
-            else if (k === 'Home') go(0);
-            else if (k === 'End') go(els.length - 1);
-            else if (k === ' ' && !e.target.closest('button,a')) { e.preventDefault(); toggle(); }
-        });
-    })();
-
-    /* ════════════ LỚP ANIMATION ════════════ */
-
-    // Tách câu trích dẫn thành từng chữ để hiện lần lượt
-    function splitWords(root) {
-        if (!root) return;
-        let idx = 0;
-        (function walk(node) {
-            [...node.childNodes].forEach(ch => {
-                if (ch.nodeType === 3) {
-                    const frag = document.createDocumentFragment();
-                    ch.textContent.split(/(\s+)/).forEach(p => {
-                        if (!p) return;
-                        if (/^\s+$/.test(p)) { frag.appendChild(document.createTextNode(' ')); return; }
-                        const s = document.createElement('span');
-                        s.className = 'w';
-                        s.textContent = p;
-                        s.style.transitionDelay = (0.25 + idx++ * 0.075) + 's';
-                        frag.appendChild(s);
-                    });
-                    node.replaceChild(frag, ch);
-                } else if (ch.nodeType === 1) { walk(ch); }
-            });
-        })(root);
-    }
-    splitWords(document.querySelector('.bgpiano-content blockquote'));
-    splitWords(document.querySelector('.quote-big'));
-
-    // Thứ tự để các dòng liên hệ / thẻ xuất hiện lần lượt
-    document.querySelectorAll('.contact-list, .about-tags').forEach(list => {
-        [...list.children].forEach((el, i) => el.style.setProperty('--i', i));
-    });
-
-    // Hiệu ứng theo cuộn: thanh tiến độ, hero mờ dần, đường timeline, chữ trang trí trôi
-    const progressEl = document.getElementById('scrollProgress');
-    const heroContent = document.querySelector('.header-content');
-    function clamp(v, a, b) { return Math.min(b, Math.max(a, v)); }
-    function scrollFx() {
-        const sy = window.scrollY;
-        const max = document.documentElement.scrollHeight - window.innerHeight;
-        progressEl.style.transform = 'scaleX(' + (max > 0 ? sy / max : 0) + ')';
-        if (viewHome.classList.contains('active')) {
-            heroContent.style.transform = 'translateY(' + (sy * 0.18) + 'px)';
-            heroContent.style.opacity = clamp(1 - sy / (window.innerHeight * 0.8), 0, 1);
-        }
-        document.querySelectorAll('.view.active .timeline').forEach(tl => {
-            const r = tl.getBoundingClientRect();
-            tl.style.setProperty('--p', clamp((window.innerHeight * 0.75 - r.top) / r.height, 0, 1));
-        });
-        document.querySelectorAll('.view.active .sec-deco').forEach(d => {
-            const r = d.getBoundingClientRect();
-            if (r.bottom > 0 && r.top < window.innerHeight) {
-                d.style.translate = (-(r.top - window.innerHeight / 2) * 0.1) + 'px 0';
-            }
-        });
-    }
-    let ticking = false;
-    window.addEventListener('scroll', () => {
-        if (ticking) return;
-        ticking = true;
-        requestAnimationFrame(() => { updateBgPiano(); doParallax(); scrollFx(); ticking = false; });
-    }, { passive: true });
-    window.addEventListener('resize', scrollFx);
-
-    route();
-    scrollFx();
-    </script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.20/dist/lenis.min.js"></script>
+  <script src="app.js"></script>
 </body>
 </html>
+
+
+
+
