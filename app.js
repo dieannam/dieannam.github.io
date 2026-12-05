@@ -41,14 +41,8 @@
   }
 
   function playLinesAnimation(el) {
-    const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const content = el.querySelector("[data-content]");
     const delay = parseFloat(el.dataset.delay) || 0;
-
-    if (prefersReduced) {
-      gsap.set(content, { autoAlpha: 1 });
-      return;
-    }
 
     const wrap = document.createElement("div");
     wrap.classList.add("line-wrap");
@@ -78,20 +72,20 @@
       const shuffledIn = shuffle([...horizontals, ...verticals]);
       const tlIn = gsap.timeline({
         onComplete: () => {
-          gsap.to(content, { autoAlpha: 1, duration: 0.4, ease: "power1.inOut" });
+          gsap.to(content, { autoAlpha: 1, duration: 0.9, ease: "power1.inOut" });
 
           const shuffledOut = shuffle([...horizontals, ...verticals]);
-          const tlOut = gsap.timeline({ onComplete: () => wrap.remove() });
+          const tlOut = gsap.timeline({ delay: 0.35, onComplete: () => wrap.remove() });
           shuffledOut.forEach((line, idx) => {
             const dir = horizontals.includes(line) ? "horizontal" : "vertical";
-            tlOut.to(line, { clipPath: clip[dir].erased, duration: 0.3, ease: "power3.inOut" }, idx * 0.1);
+            tlOut.to(line, { clipPath: clip[dir].erased, duration: 0.6, ease: "power3.inOut" }, idx * 0.14);
           });
         }
       });
 
       shuffledIn.forEach((line, idx) => {
         const dir = horizontals.includes(line) ? "horizontal" : "vertical";
-        tlIn.to(line, { clipPath: clip[dir].shown, duration: 0.3, ease: "power3.inOut" }, idx * 0.1);
+        tlIn.to(line, { clipPath: clip[dir].shown, duration: 0.6, ease: "power3.inOut" }, idx * 0.18);
       });
     });
   }
@@ -99,16 +93,13 @@
   function initScrollAnimations() {
     document.querySelectorAll("[data-anim]").forEach((el) => {
       const type = el.dataset.anim;
-      const duration = parseFloat(el.dataset.duration) || 0.6;
+      const duration = parseFloat(el.dataset.duration) || 0.9;
       const delay = parseFloat(el.dataset.delay) || 0;
       const ease = el.dataset.ease || "power3.out";
+      const inPinned = window.matchMedia("(min-width: 1025px)").matches && el.closest(".chapter__info");
       const start = el.dataset.start || "top 90%";
 
-      ScrollTrigger.create({
-        trigger: el,
-        start,
-        once: true,
-        onEnter: () => {
+      const fire = () => {
           if (type === "mask") {
             gsap.timeline()
               .fromTo(el, { "--value": "0", autoAlpha: 1 }, { "--value": "1", duration, delay, ease })
@@ -123,8 +114,19 @@
             const fromClip = el.dataset.direction === "left" ? "inset(0% 0% 0% 100%)" : "inset(0% 100% 0% 0%)";
             gsap.fromTo(el, { clipPath: fromClip, autoAlpha: 1 }, { clipPath: "inset(0% 0% 0% 0%)", autoAlpha: 1, duration: duration * 1.4, delay, ease });
           }
-        }
-      });
+      };
+
+      if (inPinned && "IntersectionObserver" in window) {
+        const io = new IntersectionObserver((entries) => {
+          if (entries.some((e) => e.isIntersecting)) {
+            io.disconnect();
+            fire();
+          }
+        }, { threshold: 0.9, rootMargin: "0px 0px -10% 0px" });
+        io.observe(el);
+      } else {
+        ScrollTrigger.create({ trigger: el, start, once: true, onEnter: fire });
+      }
     });
   }
 
